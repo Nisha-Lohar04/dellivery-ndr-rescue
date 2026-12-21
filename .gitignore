@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environment
+.venv/
+
+# Customer and pilot data
+data/raw/
+data/processed/
+
+# Python cache
+__pycache__/
+*.pyc
