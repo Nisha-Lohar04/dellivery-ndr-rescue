@@ -208,3 +208,181 @@ print(
     "Duplicate NDR IDs:",
     len(ndr_ids) - len(set(ndr_ids))
 )
+
+
+# 15. Expected actions grouped by failure reason
+print("\nACTIONS BY FAILURE REASON")
+print("-" * 50)
+
+reason_actions = {}
+
+for conv in conversations:
+    reason = conv.get("reason_code", "UNKNOWN")
+    action = conv.get("gold", {}).get("action", "UNKNOWN")
+
+    if reason not in reason_actions:
+        reason_actions[reason] = Counter()
+
+    reason_actions[reason][action] += 1
+
+for reason, actions in sorted(reason_actions.items()):
+    print(f"\n{reason}")
+
+    for action, count in actions.most_common():
+        print(f"  {action}: {count}")
+
+
+# 16. Language grouped by expected action
+print("\nLANGUAGE BY EXPECTED ACTION")
+print("-" * 50)
+
+action_languages = {}
+
+for conv in conversations:
+    action = conv.get("gold", {}).get("action", "UNKNOWN")
+    language = conv.get("language", "UNKNOWN")
+
+    if action not in action_languages:
+        action_languages[action] = Counter()
+
+    action_languages[action][language] += 1
+
+for action, languages in sorted(action_languages.items()):
+    print(f"\n{action}")
+
+    for language, count in languages.most_common():
+        print(f"  {language}: {count}")
+
+
+# 17. Special actions
+print("\nSPECIAL ACTION COUNTS")
+print("-" * 50)
+
+special_actions = ["opt_out", "no_reply", "no_promise", "rto"]
+
+for action in special_actions:
+    count = sum(
+        1 for conv in conversations
+        if conv.get("gold", {}).get("action") == action
+    )
+
+    print(f"{action}: {count}")
+
+
+
+# 18. Inspect conversation data structure
+print("\nCONVERSATION DATA STRUCTURE")
+print("-" * 45)
+
+if conversations:
+    print("Conversation fields:")
+    print(list(conversations[0].keys()))
+
+    print("\nGold label fields:")
+    print(list(conversations[0].get("gold", {}).keys()))
+
+# 19. Count customer turns
+print("\nCUSTOMER TURN COUNTS")
+print("-" * 45)
+
+turn_counts = Counter(
+    len(conv.get("customer_turns", []))
+    for conv in conversations
+)
+
+for turns, count in sorted(turn_counts.items()):
+    print(f"{turns} customer turns: {count} conversations")
+
+# 20. Check missing or empty conversation information
+print("\nMISSING DATA CHECK")
+print("-" * 45)
+
+missing_reason = sum(
+    1 for conv in conversations
+    if not conv.get("reason_code")
+)
+
+missing_language = sum(
+    1 for conv in conversations
+    if not conv.get("language")
+)
+
+missing_action = sum(
+    1 for conv in conversations
+    if not conv.get("gold", {}).get("action")
+)
+
+print("Missing reason:", missing_reason)
+print("Missing language:", missing_language)
+print("Missing expected action:", missing_action)
+
+# 21. Inspect the fields available for each action
+print("\nGOLD LABEL FIELDS BY ACTION")
+print("-" * 45)
+
+action_fields = {}
+
+for conv in conversations:
+    gold = conv.get("gold", {})
+    action = gold.get("action", "UNKNOWN")
+
+    if action not in action_fields:
+        action_fields[action] = Counter()
+
+    action_fields[action].update(gold.keys())
+
+for action, fields in sorted(action_fields.items()):
+    print(f"\n{action}:")
+    print(", ".join(sorted(fields.keys())))
+
+
+
+# 22. Customer turns vs expected action
+print("\nCUSTOMER TURNS VS EXPECTED ACTION")
+print("-" * 50)
+
+turn_action_counts = {}
+
+for conv in conversations:
+    turns = len(conv.get("customer_turns", []))
+    action = conv.get("gold", {}).get("action", "UNKNOWN")
+
+    if turns not in turn_action_counts:
+        turn_action_counts[turns] = Counter()
+
+    turn_action_counts[turns][action] += 1
+
+for turns, actions in sorted(turn_action_counts.items()):
+    print(f"\n{turns} customer turns:")
+
+    for action, count in actions.most_common():
+        print(f"  {action}: {count}")
+
+
+# 23. Check important action-specific fields
+print("\nACTION-SPECIFIC FIELD COMPLETENESS")
+print("-" * 50)
+
+for action in ["address_update", "reattempt"]:
+    selected = [
+        conv for conv in conversations
+        if conv.get("gold", {}).get("action") == action
+    ]
+
+    print(f"\n{action}: {len(selected)} conversations")
+
+    if action == "address_update":
+        for field in ["line1", "landmark", "pincode"]:
+            present = sum(
+                1 for conv in selected
+                if conv.get("gold", {}).get(field)
+            )
+            print(f"{field} present: {present}/{len(selected)}")
+
+    if action == "reattempt":
+        for field in ["day_offset", "slot"]:
+            present = sum(
+                1 for conv in selected
+                if conv.get("gold", {}).get(field) is not None
+            )
+            print(f"{field} present: {present}/{len(selected)}")
