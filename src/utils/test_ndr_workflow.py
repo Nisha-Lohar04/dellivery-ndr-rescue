@@ -1,4 +1,5 @@
 from src.services.ndr_workflow import process_ndr
+from src.services.tms_client import TMSClient
 
 
 # Test 1: No customer reply
@@ -66,3 +67,51 @@ result = process_ndr(
 print("Test 5 - Missing address details:")
 print(result)
 print("-" * 40)
+
+# Test 6: Address validation with TMS serviceability
+client = TMSClient()
+
+result = process_ndr(
+    customer_turns=["Please update my address"],
+    reason_code="ADDRESS_ISSUE",
+    details={
+        "line1": "108, Civil Lines",
+        "landmark": "Near City Mall",
+        "pincode": "400013"
+    },
+    tms_client=client
+)
+
+print("Test 6 - TMS serviceability:")
+print("Action:", result["action"])
+print("Status:", result["status"])
+print("Validation:", result.get("validation"))
+
+# Test 7: Unserviceable pincode
+
+class MockTMSClient:
+
+    def check_pincode(self, pincode):
+        return {
+            "pincode": pincode,
+            "valid": True,
+            "serviceable": False
+        }
+
+
+mock_client = MockTMSClient()
+
+result = process_ndr(
+    customer_turns=["Please update my address"],
+    reason_code="ADDRESS_ISSUE",
+    details={
+        "line1": "Flat 12, MG Road",
+        "landmark": "Near City Mall",
+        "pincode": "411001"
+    },
+    tms_client=mock_client
+)
+
+print("Test 7 - Unserviceable pincode:")
+print(result)
+

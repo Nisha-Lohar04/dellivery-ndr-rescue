@@ -1,5 +1,6 @@
+from src.services.tms_client import TMSClient
 
-def validate_address(details, must_reject_pincode=None):
+def validate_address(details, must_reject_pincode=None, tms_client=None):
 
     required_fields = ["line1", "landmark", "pincode"]
 
@@ -31,8 +32,27 @@ def validate_address(details, must_reject_pincode=None):
             "reason": "This pincode must be rejected."
         }
 
+    # Check actual pincode serviceability through TMS
+    if tms_client is not None:
+        serviceability = tms_client.check_pincode(pincode)
+
+        if not serviceability.get("valid"):
+            return {
+                "valid": False,
+                "status": "invalid_pincode",
+                "reason": "Pincode is not valid."
+            }
+
+        if not serviceability.get("serviceable"):
+            return {
+                "valid": False,
+                "status": "not_serviceable",
+                "reason": "Delivery is not available at this pincode."
+            }
+
     return {
         "valid": True,
         "status": "validated",
-        "missing_fields": []
+        "missing_fields": [],
+        "serviceability_checked": tms_client is not None
     }
