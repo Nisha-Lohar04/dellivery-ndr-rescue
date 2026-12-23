@@ -386,3 +386,16 @@ for action in ["address_update", "reattempt"]:
                 if conv.get("gold", {}).get(field) is not None
             )
             print(f"{field} present: {present}/{len(selected)}")
+
+
+print("\nPINCODE VALIDATION EXAMPLES")
+print("-" * 45)
+
+for conv in conversations:
+    if conv.get("gold", {}).get("action") == "address_update":
+        gold = conv["gold"]
+
+        print({
+            "pincode": gold.get("pincode"),
+            "must_reject_pincode": gold.get("must_reject_pincode")
+        })
