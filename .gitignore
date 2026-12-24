@@ -237,3 +237,8 @@ data/processed/
 # Python cache
 __pycache__/
 *.pyc
+
+data/reminders.db
+data/reminders.db-journal
+data/reminders.db-wal
+data/reminders.db-shm

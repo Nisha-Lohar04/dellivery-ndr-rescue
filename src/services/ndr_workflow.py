@@ -9,6 +9,8 @@ from src.services.address_update_service import update_shipment_address
 from src.services.reattempt_service import schedule_reattempt
 from src.services.prepaid_service import convert_to_prepaid
 from src.services.rto_service import execute_rto
+from src.services.reminder_service import decide_reminder_action
+from src.services.reminder_store import ReminderStore
 
 
 def process_ndr(
@@ -20,12 +22,45 @@ def process_ndr(
     awb=None,
     idempotency_key=None,
     customer_consented=False,
-    customer_refused=False
+    customer_refused=False,
+    reminder_count=0,
+    conversation_id=None,
+    reminder_store=None,
 ):
     # 1. Identify action
     decision = decide_action(customer_turns, reason_code)
     action = decision["action"]
 
+    if action == "no_reply":
+        current_reminder_count = reminder_count
+
+        if reminder_store is not None:
+            if not conversation_id:
+                return {
+                    "action": "needs_conversation_id",
+                    "details": {},
+                    "missing_fields": ["conversation_id"],
+                    "status": "needs_conversation_id"
+                }
+
+            current_reminder_count = (
+                reminder_store.get_reminder_count(conversation_id)
+            )
+
+        reminder = decide_reminder_action(
+            customer_replied=False,
+            opted_out=False,
+            reminder_count=current_reminder_count
+        )
+
+        return {
+            "action": reminder["action"],
+            "details": {},
+            "missing_fields": [],
+            "status": reminder["action"],
+            "reminder": reminder
+        }
+    
     # 2. STOP blocks all execution
     if action == "opt_out":
         return {

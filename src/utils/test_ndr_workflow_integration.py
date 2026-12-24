@@ -3,7 +3,10 @@ import unittest
 from unittest.mock import patch
 
 from src.services.ndr_workflow import process_ndr
+import tempfile
+from pathlib import Path
 
+from src.services.reminder_store import ReminderStore
 
 class MockTMSClient:
     def __init__(self, shipment=None):
@@ -32,14 +35,16 @@ class MockTMSClient:
 
 class TestNDRWorkflowIntegration(unittest.TestCase):
 
-    def test_no_reply_does_not_execute(self):
-        with patch(
-            "src.services.ndr_workflow.decide_action",
-            return_value={"action": "no_reply"}
-        ):
-            result = process_ndr([], "CUSTOMER_NOT_REACHABLE")
+    def test_no_reply_triggers_first_reminder(self):
+        result = process_ndr(
+            customer_turns=[],
+            reason_code="CUSTOMER_NOT_REACHABLE"
+        )
 
-        self.assertEqual(result["status"], "no_action")
+        self.assertEqual(result["action"], "send_reminder")
+        self.assertEqual(result["status"], "send_reminder")
+        self.assertTrue(result["reminder"]["send_reminder"])
+        self.assertFalse(result["reminder"]["handoff"])
 
     def test_stop_blocks_execution(self):
         client = MockTMSClient()
@@ -146,6 +151,60 @@ class TestNDRWorkflowIntegration(unittest.TestCase):
         )
         self.assertTrue(client.post_called)
 
+    def test_second_reminder_triggers_human_handoff(self):
+        result = process_ndr(
+            customer_turns=[],
+            reason_code="CUSTOMER_NOT_REACHABLE",
+            reminder_count=1
+        )
+
+        self.assertEqual(result["action"], "human_handoff")
+        self.assertEqual(result["status"], "human_handoff")
+        self.assertFalse(result["reminder"]["send_reminder"])
+        self.assertTrue(result["reminder"]["handoff"])
+
+    def test_stop_blocks_reminder_even_after_previous_reminder(self):
+        result = process_ndr(
+            customer_turns=["STOP"],
+            reason_code="CUSTOMER_NOT_REACHABLE",
+            reminder_count=0
+        )
+
+        self.assertEqual(result["action"], "opt_out")
+        self.assertEqual(result["status"], "blocked_opt_out")
+        self.assertNotIn("reminder", result)
+
+    def test_workflow_uses_saved_reminder_count(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db_path = Path(temp_dir) / "reminders.db"
+
+            store = ReminderStore(db_path)
+
+            # First attempt: reminder is due
+            first_result = process_ndr(
+                customer_turns=[],
+                reason_code="CUSTOMER_NOT_REACHABLE",
+                conversation_id="test-conversation",
+                reminder_store=store
+            )
+
+            self.assertEqual(first_result["action"], "send_reminder")
+
+            # Simulate successful message delivery and save it
+            store.record_reminder_sent("test-conversation")
+
+            # Create a new store instance to simulate an application restart
+            restarted_store = ReminderStore(db_path)
+
+            second_result = process_ndr(
+                customer_turns=[],
+                reason_code="CUSTOMER_NOT_REACHABLE",
+                conversation_id="test-conversation",
+                reminder_store=restarted_store
+            )
+
+            self.assertEqual(second_result["action"], "human_handoff")
+            self.assertFalse(second_result["reminder"]["send_reminder"])
 
 if __name__ == "__main__":
     unittest.main()
