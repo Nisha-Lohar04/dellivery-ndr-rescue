@@ -1,14 +1,32 @@
+
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
 from src.agents.rule_engine import decide_action
 from src.services.action_planner import build_action_plan
 from src.services.address_validator import validate_address
+from src.services.address_update_service import update_shipment_address
+from src.services.reattempt_service import schedule_reattempt
+from src.services.prepaid_service import convert_to_prepaid
+from src.services.rto_service import execute_rto
 
-def process_ndr(customer_turns, reason_code, details=None, must_reject_pincode=None, tms_client=None):
 
-    # Step 1: Identify the required action
+def process_ndr(
+    customer_turns,
+    reason_code,
+    details=None,
+    must_reject_pincode=None,
+    tms_client=None,
+    awb=None,
+    idempotency_key=None,
+    customer_consented=False,
+    customer_refused=False
+):
+    # 1. Identify action
     decision = decide_action(customer_turns, reason_code)
     action = decision["action"]
 
-    # STOP must block all further processing
+    # 2. STOP blocks all execution
     if action == "opt_out":
         return {
             "action": "opt_out",
@@ -17,21 +35,94 @@ def process_ndr(customer_turns, reason_code, details=None, must_reject_pincode=N
             "status": "blocked_opt_out"
         }
 
-    # Step 2: Create an action plan
+    if details is None:
+        details = {}
+
+    # 3. Build action plan
     plan = build_action_plan(action, details)
 
-    # Step 3: Validate address if address update is required
-    if action == "address_update" and plan["status"] != "needs_details":
-        validation = validate_address(
-        details,
-        must_reject_pincode,
-        tms_client=tms_client
-    )
+    # 4. Handle address validation
+    if action == "address_update":
+        if plan["status"] == "needs_details":
+            return plan
 
-        if not validation["valid"]:
-            plan["status"] = validation["status"]
+        # If execution context is unavailable, still validate the address.
+        if not tms_client or not awb or not idempotency_key:
+            validation = validate_address(
+                details,
+                must_reject_pincode,
+                tms_client=tms_client
+            )
+
             plan["validation"] = validation
-        else:
-            plan["validation"] = validation
+
+            if not validation["valid"]:
+                plan["status"] = validation["status"]
+            else:
+                plan["status"] = "validated"
+
+            return plan
+
+    # 5. Only execute valid pending actions
+    if plan["status"] not in {
+        "pending_validation",
+        "pending_execution"
+    }:
+        return plan
+
+    if tms_client is None or not awb or not idempotency_key:
+        plan["status"] = "needs_execution_context"
+        return plan
+
+    # 6. Execute the selected action
+    if action == "address_update":
+        result = update_shipment_address(
+            awb,
+            details,
+            tms_client,
+            idempotency_key
+        )
+
+    elif action == "reattempt":
+        day_offset = int(details["day_offset"])
+
+        today = datetime.now(
+            ZoneInfo("Asia/Kolkata")
+        ).date()
+
+        reattempt_date = (
+            today + timedelta(days=day_offset)
+        ).isoformat()
+
+        result = schedule_reattempt(
+            awb,
+            reattempt_date,
+            details["slot"],
+            tms_client,
+            idempotency_key
+        )
+
+    elif action == "prepaid":
+        result = convert_to_prepaid(
+            awb,
+            tms_client,
+            idempotency_key,
+            customer_consented=customer_consented
+        )
+
+    elif action == "rto":
+        result = execute_rto(
+            awb,
+            tms_client,
+            idempotency_key,
+            customer_refused=customer_refused
+        )
+
+    else:
+        return plan
+
+    # 7. Return execution result
+    plan["execution"] = result
+    plan["status"] = result["status"]
 
     return plan
