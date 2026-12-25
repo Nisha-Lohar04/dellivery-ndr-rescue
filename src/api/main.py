@@ -120,25 +120,34 @@ def start_conversation(request: StartConversationRequest):
     try:
         client = TMSClient(api_key=request.tms_api_key)
 
-        # Get the NDR event to obtain the failure reason
-        ndr_response = client.get(
-            "/v1/ndr",
-            params={
-                "status": "open",
-                "page": 1,
-                "per_page": 50
-            }
-        )
+                # Get the NDR event to obtain the failure reason
+        page = 1
+        ndr = None
 
-        ndr_records = ndr_response.get("data", [])
+        while page is not None:
+            ndr_response = client.get(
+                "/v1/ndr",
+                params={
+                    "status": "open",
+                    "page": page,
+                    "per_page": 50
+                }
+            )
 
-        ndr = next(
-            (
-                record for record in ndr_records
-                if record.get("awb") == request.awb
-            ),
-            None
-        )
+            ndr_records = ndr_response.get("data", [])
+
+            ndr = next(
+                (
+                    record for record in ndr_records
+                    if record.get("awb") == request.awb
+                ),
+                None
+            )
+
+            if ndr is not None:
+                break
+
+            page = ndr_response.get("next_page")
 
         if ndr is None:
             raise HTTPException(
