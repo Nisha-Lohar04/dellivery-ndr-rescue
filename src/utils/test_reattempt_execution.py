@@ -1,8 +1,10 @@
-
 import unittest
+from datetime import date
 
 from src.services.reattempt_service import schedule_reattempt
 
+
+TEST_TODAY = date(2026, 12, 23)
 
 class MockTMSClient:
 
@@ -40,7 +42,7 @@ class TestReattemptExecution(unittest.TestCase):
 
         result = schedule_reattempt(
             "TEST123", "2026-12-24", "evening",
-            client, "test-001"
+            client, "test-001",today=TEST_TODAY
         )
 
         self.assertTrue(result["success"])
@@ -56,7 +58,7 @@ class TestReattemptExecution(unittest.TestCase):
 
         result = schedule_reattempt(
             "TEST123", "2026-12-24", "evening",
-            client, "test-002"
+            client, "test-002",today=TEST_TODAY
         )
 
         self.assertEqual(result["status"], "blocked_opt_out")
@@ -71,7 +73,7 @@ class TestReattemptExecution(unittest.TestCase):
 
         result = schedule_reattempt(
             "TEST123", "2026-12-24", "evening",
-            client, "test-003"
+            client, "test-003",today=TEST_TODAY
         )
 
         self.assertEqual(result["status"], "already_scheduled")
@@ -86,7 +88,7 @@ class TestReattemptExecution(unittest.TestCase):
 
         result = schedule_reattempt(
             "TEST123", "2026-12-24", "evening",
-            client, "test-004"
+            client, "test-004",today=TEST_TODAY
         )
 
         self.assertEqual(result["status"], "ineligible_status")
@@ -101,7 +103,7 @@ class TestReattemptExecution(unittest.TestCase):
 
         result = schedule_reattempt(
             "TEST123", "2026-12-28", "evening",
-            client, "test-005"
+            client, "test-005",today=TEST_TODAY
         )
 
         self.assertEqual(result["status"], "validation_failed")
@@ -122,7 +124,8 @@ class TestReattemptExecution(unittest.TestCase):
                 "2026-12-24",
                 "evening",
                 client,
-                "test-006"
+                "test-006",
+                today=TEST_TODAY
             )
 
         self.assertTrue(client.post_called)

@@ -63,10 +63,15 @@ def schedule_reattempt(
     slot,
     tms_client,
     idempotency_key,
-    note="Customer requested reattempt"
+    note="Customer requested reattempt",
+    today=None
 ):
     # 1. Validate date and slot
-    validation = validate_reattempt(date_string, slot)
+    validation = validate_reattempt(
+        date_string,
+        slot,
+        today=today
+    )
 
     if not validation["valid"]:
         return {

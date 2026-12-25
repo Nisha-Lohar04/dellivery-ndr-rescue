@@ -275,6 +275,21 @@ def decide_action(customer_turns, reason_code):
     if detect_reattempt(messages):
         return {"action": "reattempt"}
 
+    # Rule 8B: Customer explains they missed the delivery.
+    not_home_phrases = [
+        "i was not home",
+        "i was not at home",
+        "i was away",
+        "i was out",
+        "nobody was home",
+        "no one was home",
+        "was not available at home",
+        "delivery person came when i was away",
+    ]
+
+    if any(phrase in combined_message for phrase in not_home_phrases):
+        return {"action": "reattempt"}
+
     # Rule 9: Use delivery reason as a fallback signal.
     if reason_code == "FUTURE_DELIVERY_REQUESTED":
         return {"action": "reattempt"}

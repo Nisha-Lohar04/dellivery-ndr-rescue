@@ -8,10 +8,10 @@ load_dotenv()
 
 class TMSClient:
 
-    def __init__(self):
+    def __init__(self, api_key=None):
         self.base_url = os.getenv("TMS_BASE_URL")
-        self.api_key = os.getenv("TMS_API_KEY")
-
+        self.api_key = api_key or os.getenv("TMS_API_KEY")
+        
         if not self.base_url or not self.api_key:
             raise ValueError("TMS configuration is missing")
 

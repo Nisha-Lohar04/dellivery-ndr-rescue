@@ -242,3 +242,11 @@ data/reminders.db
 data/reminders.db-journal
 data/reminders.db-wal
 data/reminders.db-shm
+data/conversations.db
+data/conversations.db-journal
+
+data/test_conversations.db
+data/test_conversations.db-journal
+data/test_conversations.db-wal
+data/test_conversations.db-shm
+

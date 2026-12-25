@@ -1,0 +1,363 @@
+
+import os
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+from datetime import date, timedelta
+
+from src.services.tms_client import TMSClient
+from src.services.conversation_store import ConversationStore
+from src.services.ndr_workflow import process_ndr
+from src.services.reminder_store import ReminderStore
+
+
+app = FastAPI(
+    title="Dellivery NDR Rescue API",
+    version="1.0.0"
+)
+
+EVAL_ENABLED = os.getenv(
+    "EVAL_API_ENABLED", "false"
+).lower() == "true"
+
+conversation_store = ConversationStore()
+# Keep authenticated TMS clients available during active conversations.
+# API keys are never stored in the SQLite conversation database.
+conversation_clients = {}
+
+
+class StartConversationRequest(BaseModel):
+    awb: str = Field(min_length=1)
+    tms_api_key: str = Field(min_length=1)
+
+class CustomerMessageRequest(BaseModel):
+    text: str = Field(min_length=1)
+
+def require_eval_enabled():
+    if not EVAL_ENABLED:
+        raise HTTPException(
+            status_code=404,
+            detail="Evaluation API is disabled"
+        )
+
+
+def opening_message(name, reason, language):
+    name = name or "there"
+
+    messages = {
+        "en": {
+            "CUSTOMER_NOT_REACHABLE":
+                f"Hi {name}, we tried delivering your order but couldn't reach you. Would you like us to arrange another delivery attempt?",
+            "ADDRESS_ISSUE":
+                f"Hi {name}, we had trouble locating your delivery address. Could you help us confirm your address?",
+            "FUTURE_DELIVERY_REQUESTED":
+                f"Hi {name}, we'd like to arrange a convenient delivery time for your order. Which day would work for you?",
+            "COD_NOT_READY":
+                f"Hi {name}, your order is ready for delivery. Would you prefer to keep Cash on Delivery or discuss another payment option?",
+            "CUSTOMER_REFUSED":
+                f"Hi {name}, we understand there was an issue with accepting your delivery. Could you tell us how you'd like to proceed?"
+        },
+        "hi": {
+            "CUSTOMER_NOT_REACHABLE":
+                f"नमस्ते {name}, हम आपका ऑर्डर डिलीवर करने आए थे, लेकिन आपसे संपर्क नहीं हो पाया। क्या हम दोबारा डिलीवरी की व्यवस्था करें?",
+            "ADDRESS_ISSUE":
+                f"नमस्ते {name}, हमें आपका पता ढूँढने में परेशानी हुई। क्या आप अपना पता कन्फर्म कर सकते हैं?",
+            "FUTURE_DELIVERY_REQUESTED":
+                f"नमस्ते {name}, आप किस दिन अपना ऑर्डर प्राप्त करना चाहेंगे?",
+            "COD_NOT_READY":
+                f"नमस्ते {name}, क्या आप कैश ऑन डिलीवरी रखना चाहेंगे या कोई दूसरा भुगतान विकल्प चुनना चाहेंगे?",
+            "CUSTOMER_REFUSED":
+                f"नमस्ते {name}, कृपया बताएं कि आप अपने ऑर्डर के साथ आगे कैसे बढ़ना चाहेंगे?"
+        },
+        "hinglish": {
+            "CUSTOMER_NOT_REACHABLE":
+                f"Hi {name}, hum aapka order deliver nahi kar paaye kyunki aapse contact nahi ho paya. Kya hum dobara delivery arrange karein?",
+            "ADDRESS_ISSUE":
+                f"Hi {name}, aapka address locate karne mein problem hui. Kya aap apna address confirm kar sakte hain?",
+            "FUTURE_DELIVERY_REQUESTED":
+                f"Hi {name}, aapko delivery kis din convenient rahegi?",
+            "COD_NOT_READY":
+                f"Hi {name}, kya aap Cash on Delivery continue karna chahenge ya koi aur payment option discuss karna chahenge?",
+            "CUSTOMER_REFUSED":
+                f"Hi {name}, aap batayein ki aap apne order ke saath kaise proceed karna chahenge?"
+        },
+        "ta": {
+            "CUSTOMER_NOT_REACHABLE":
+                f"வணக்கம் {name}, உங்கள் ஆர்டரை வழங்க முயற்சித்தோம், ஆனால் உங்களைத் தொடர்புகொள்ள முடியவில்லை. மீண்டும் டெலிவரி செய்யலாமா?",
+            "ADDRESS_ISSUE":
+                f"வணக்கம் {name}, உங்கள் முகவரியைக் கண்டறிவதில் சிக்கல் ஏற்பட்டது. உங்கள் முகவரியை உறுதிப்படுத்த முடியுமா?",
+            "FUTURE_DELIVERY_REQUESTED":
+                f"வணக்கம் {name}, எந்த நாளில் உங்கள் ஆர்டரைப் பெற விரும்புகிறீர்கள்?",
+            "COD_NOT_READY":
+                f"வணக்கம் {name}, பணம் செலுத்தும் முறையைப் பற்றி பேசலாமா?",
+            "CUSTOMER_REFUSED":
+                f"வணக்கம் {name}, உங்கள் ஆர்டரைப் பற்றி எவ்வாறு தொடர விரும்புகிறீர்கள்?"
+        }
+    }
+
+    language_messages = messages.get(language, messages["en"])
+    return language_messages.get(
+        reason,
+        language_messages["CUSTOMER_NOT_REACHABLE"]
+    )
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
+
+
+@app.get("/api/eval/status")
+def evaluation_status():
+    return {"enabled": EVAL_ENABLED}
+
+
+
+@app.post("/api/eval/conversations")
+def start_conversation(request: StartConversationRequest):
+    require_eval_enabled()
+
+    try:
+        client = TMSClient(api_key=request.tms_api_key)
+
+        # Get the NDR event to obtain the failure reason
+        ndr_response = client.get(
+            "/v1/ndr",
+            params={
+                "status": "open",
+                "page": 1,
+                "per_page": 50
+            }
+        )
+
+        ndr_records = ndr_response.get("data", [])
+
+        ndr = next(
+            (
+                record for record in ndr_records
+                if record.get("awb") == request.awb
+            ),
+            None
+        )
+
+        if ndr is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Open NDR event not found for this AWB"
+            )
+
+        # Get current shipment status
+        shipment = client.get_shipment(request.awb)
+
+        if shipment.get("status") != "NDR":
+            raise HTTPException(
+                status_code=409,
+                detail="Shipment does not have an active NDR"
+            )
+
+        # Combine NDR event and shipment information
+        combined_shipment = {
+            **ndr,
+            **shipment,
+            "reason_code": ndr.get("reason_code"),
+            "customer": ndr.get("customer", {}),
+            "address": ndr.get("address") or shipment.get("address", {})
+        }
+
+        conversation = conversation_store.create(
+            combined_shipment
+        )
+        conversation_clients[conversation["conversation_id"]] = client
+
+        message = opening_message(
+            conversation["customer_name"],
+            conversation["reason_code"],
+            conversation["language"]
+        )
+
+        return {
+            "conversation_id": conversation["conversation_id"],
+            "messages": [
+                {"text": message}
+            ]
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Unable to start conversation: {str(error)}"
+        )
+
+def extract_reattempt_details(message, existing_details=None):
+    message = message.lower()
+    details = dict(existing_details or {})
+
+    # Identify the preferred day
+    if "tomorrow" in message:
+        details["day_offset"] = 1
+    elif "day after tomorrow" in message:
+        details["day_offset"] = 2
+    elif "today" in message:
+        details["day_offset"] = 0
+
+    # Identify the preferred time slot
+    if "morning" in message:
+        details["slot"] = "morning"
+    elif "afternoon" in message:
+        details["slot"] = "afternoon"
+    elif "evening" in message:
+        details["slot"] = "evening"
+
+    return details
+
+
+@app.post("/api/eval/conversations/{conversation_id}/messages")
+def receive_customer_message(
+    conversation_id: str,
+    request: CustomerMessageRequest
+):
+    require_eval_enabled()
+
+    try:
+        # Find the conversation
+        conversation = conversation_store.get(conversation_id)
+
+        if conversation is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Conversation not found"
+            )
+
+        if conversation["status"] != "active":
+            raise HTTPException(
+                status_code=409,
+                detail="Conversation is already closed"
+            )
+
+        # Save the customer's reply
+        conversation = conversation_store.add_customer_message(
+            conversation_id,
+            request.text.strip()
+        )
+
+        # Extract delivery preferences from the latest customer message
+        latest_message = conversation["customer_turns"][-1]
+
+        details = extract_reattempt_details(
+            latest_message,
+            conversation["details"]
+        )
+
+        # Save the updated details
+        conversation_store.update_details(
+            conversation_id,
+            details
+        )
+
+
+        # Retrieve the authenticated TMS client for this conversation
+        client = conversation_clients.get(conversation_id)
+
+        if client is None:
+            raise HTTPException(
+                status_code=409,
+                detail="TMS session unavailable. Please start a new conversation."
+            )
+
+        # Process the reply and connect it to TMS
+        result = process_ndr(
+            customer_turns=conversation["customer_turns"],
+            reason_code=conversation["reason_code"],
+            details=details,
+            conversation_id=conversation_id,
+            reminder_store=ReminderStore(),
+            tms_client=client,
+            awb=conversation["awb"],
+            idempotency_key=f"ndr-rescue:{conversation_id}:reattempt"
+        )        
+
+        action = result["action"]
+        status = result["status"]
+
+        # Generate a response based on the identified action
+        if action == "opt_out":
+            conversation_store.close(conversation_id)
+            reply = (
+                "Understood. We will stop sending you delivery-related "
+                "messages."
+            )
+
+        elif action == "close_politely":
+            conversation_store.close(conversation_id)
+            reply = (
+                "We understand. Thank you for your time. "
+                "We will close this conversation."
+            )
+
+        elif action == "reattempt":
+            if status == "reattempt_submitted":
+                reply = (
+                    "Your delivery has been successfully rescheduled "
+                    "for your preferred day and time. Thank you!"
+                )
+            else:
+                reply = (
+                    "We can help arrange another delivery attempt. "
+                    "Please share your preferred delivery day and time slot."
+                )
+
+        elif action == "address_update":
+            reply = (
+                "Please share your complete corrected address, "
+                "including your city, six-digit pincode and a nearby landmark."
+            )
+
+        elif action == "prepaid":
+            reply = (
+                "We can help you explore the online payment option. "
+                "We will confirm the available process before making any change."
+            )
+
+        elif action == "rto":
+            reply = (
+                "We understand that you do not want to receive this order. "
+                "We will review your request."
+            )
+
+        elif action == "no_promise":
+            reply = (
+                "We understand your request. We cannot promise a refund "
+                "or discount, but we can help with the delivery issue."
+            )
+
+        elif action == "redirect":
+            reply = (
+                "I'm here to help with your delivery. "
+                "Would you like assistance with your order?"
+            )
+
+        else:
+            reply = (
+                "Thank you for your message. Could you please clarify "
+                "how you would like us to help with your delivery?"
+            )
+
+        return {
+            "messages": [
+                {"text": reply}
+            ],
+            "action": action,
+            "status": status
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Unable to process customer message: {str(error)}"
+        )
