@@ -39,6 +39,9 @@ class StartConversationRequest(BaseModel):
     tms_api_key: str = Field(min_length=1)
     brand_config: dict | None = None
 
+class CustomerChatStartRequest(BaseModel):
+    awb: str = Field(min_length=1)
+
 
 class CustomerMessageRequest(BaseModel):
     text: str = Field(min_length=1)
@@ -467,6 +470,75 @@ def localized_reply(language, kind, brand_config=None):
     return message
 
 
+def reattempt_confirmation_reply(language, details, brand_config=None):
+    language = get_response_language(language, brand_config)
+
+    day_offset = details.get("day_offset")
+    slot = details.get("slot")
+
+    labels = {
+        "en": {
+            "days": {0: "today", 1: "tomorrow", 2: "the day after tomorrow"},
+            "slots": {
+                "morning": "morning",
+                "afternoon": "afternoon",
+                "evening": "evening"
+            },
+            "template": "Please confirm: schedule delivery for {day} {slot}? Reply YES to confirm."
+        },
+        "hi": {
+            "days": {0: "आज", 1: "कल", 2: "परसों"},
+            "slots": {"morning": "सुबह", "afternoon": "दोपहर", "evening": "शाम"},
+            "template": "कृपया पुष्टि करें: क्या हम {day} {slot} डिलीवरी करें? पुष्टि के लिए हाँ लिखें।"
+        },
+        "hinglish": {
+            "days": {0: "aaj", 1: "kal", 2: "parso"},
+            "slots": {"morning": "morning", "afternoon": "dopahar", "evening": "evening"},
+            "template": "Confirm karein: kya hum {day} {slot} delivery schedule karein? YES likhein."
+        },
+        "ta": {
+            "days": {0: "இன்று", 1: "நாளை", 2: "நாளை மறுநாள்"},
+            "slots": {"morning": "காலை", "afternoon": "மதியம்", "evening": "மாலை"},
+            "template": "{day} {slot} மீண்டும் டெலிவரி செய்யலாமா? ஆம் என்று உறுதிப்படுத்தவும்."
+        }
+    }
+
+    language_labels = labels[language]
+    day = language_labels["days"].get(day_offset, "tomorrow")
+    slot_label = language_labels["slots"].get(slot, slot)
+
+    message = language_labels["template"].format(
+        day=day,
+        slot=slot_label
+    )
+
+    config = get_brand_config(brand_config)
+    tone = config["tone"]
+
+    if tone == "friendly":
+        closings = {
+            "en": " We're here to help!",
+            "hi": " हम आपकी मदद के लिए उपलब्ध हैं!",
+            "hinglish": " Hum aapki help ke liye available hain!",
+            "ta": " நாங்கள் உதவ தயாராக இருக்கிறோம்!"
+        }
+        return message + closings[language]
+
+    if tone == "professional":
+        openings = {
+            "en": "Dear customer, ",
+            "hi": "आदरणीय ग्राहक, ",
+            "hinglish": "Dear customer, ",
+            "ta": "மதிப்பிற்குரிய வாடிக்கையாளரே, "
+        }
+        return openings[language] + message
+
+    return message
+
+
+
+
+
 @app.post("/api/eval/conversations/{conversation_id}/messages")
 def receive_customer_message(
     conversation_id: str,
@@ -606,9 +678,9 @@ def receive_customer_message(
                     conversation_id, details
                 )
 
-                reply = localized_reply(
+                reply = reattempt_confirmation_reply(
                     conversation["language"],
-                    "confirm_reattempt",
+                    details,
                     brand_config
                 )
 
@@ -847,3 +919,37 @@ def operations_dashboard():
     dashboard_path = Path(__file__).with_name("dashboard.html")
 
     return dashboard_path.read_text(encoding="utf-8")
+
+@app.post("/api/chat/conversations")
+def start_customer_chat(request: CustomerChatStartRequest):
+    tms_api_key = os.getenv("TMS_API_KEY")
+
+    if not tms_api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="TMS is not configured"
+        )
+
+    return start_conversation(
+        StartConversationRequest(
+            awb=request.awb,
+            tms_api_key=tms_api_key
+        )
+    )
+
+
+@app.post("/api/chat/conversations/{conversation_id}/messages")
+def send_customer_chat_message(
+    conversation_id: str,
+    request: CustomerMessageRequest
+):
+    return receive_customer_message(
+        conversation_id,
+        request
+    )
+
+
+@app.get("/chat", response_class=HTMLResponse)
+def customer_chat():
+    chat_path = Path(__file__).with_name("customer_chat.html")
+    return chat_path.read_text(encoding="utf-8")
