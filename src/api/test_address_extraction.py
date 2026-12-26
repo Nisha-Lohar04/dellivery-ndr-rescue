@@ -41,6 +41,25 @@ class TestAddressExtraction(unittest.TestCase):
         self.assertNotIn("name", result)
         self.assertEqual(result["line1"], "10 MG Road")
 
+    def test_extracts_natural_language_address(self):
+        result = extract_address_details(
+            "My address is 24 MG Road, Pune, Maharashtra 411001."
+        )
+
+        self.assertEqual(result["line1"], "24 MG Road")
+        self.assertEqual(result["city"], "Pune")
+        self.assertEqual(result["pincode"], "411001")
+
+    def test_extracts_natural_language_address_with_landmark(self):
+        result = extract_address_details(
+            "24 MG Road, Pune, Maharashtra 411001, "
+            "near Pune Municipal Corporation"
+        )
+
+        self.assertEqual(result["line1"], "24 MG Road")
+        self.assertEqual(result["city"], "Pune")
+        self.assertEqual(result["pincode"], "411001")
+        self.assertEqual(result["landmark"], "Pune Municipal Corporation")
 
 if __name__ == "__main__":
     unittest.main()

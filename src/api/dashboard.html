@@ -89,6 +89,17 @@ button.primary {
     border-radius: 4px;
     overflow-wrap: anywhere;
 }
+
+.message.customer {
+    border-left-color: #2459d3;
+    background: #f2f6ff;
+}
+
+.message.assistant {
+    border-left-color: #15966a;
+    background: #effaf5;
+}
+
 .event { border-left-color: #55a68a; }
 .empty { color: #8792a3; padding: 24px 0; text-align: center; }
 .section-title { margin-top: 24px; }
@@ -239,11 +250,29 @@ async function selectConversation(id) {
             <p><strong>Status:</strong> ${escapeHTML(item.status)}</p>
         `;
 
+        const chatMessages = (data.timeline || [])
+            .filter(event =>
+                ["customer_message", "assistant_message"].includes(event.event_type)
+            )
+            .map(event => ({
+                role: event.event_type === "customer_message"
+                    ? "Customer"
+                    : "Dellivery Agent",
+                message: event.message,
+                time: event.created_at
+            }));
+
         document.getElementById("messages").innerHTML =
             "<h3>Customer conversation</h3>" +
-            (item.customer_turns || []).map(message =>
-                `<div class="message">${escapeHTML(message)}</div>`
-            ).join("");
+            (chatMessages.length
+                ? chatMessages.map(message => `
+                    <div class="message ${message.role === "Customer" ? "customer" : "assistant"}">
+                        <strong>${escapeHTML(message.role)}</strong>
+                        <div>${escapeHTML(message.message)}</div>
+                        <div class="muted">${escapeHTML(message.time)}</div>
+                    </div>
+                `).join("")
+                : '<div class="empty">No messages recorded.</div>');
 
         const canTakeOver =
             item.status === "active" || item.status === "human_takeover";

@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import re
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
@@ -287,6 +288,7 @@ def extract_address_details(message, existing_details=None):
         "pincode": "pincode",
     }
 
+    # Support labelled address fields.
     for part in message.split(";"):
         if ":" not in part:
             continue
@@ -297,6 +299,34 @@ def extract_address_details(message, existing_details=None):
 
         if key in field_mapping and value:
             details[field_mapping[key]] = value
+
+    # Support natural-language Indian addresses.
+    match = re.search(
+        r"(.+),\s*([^,]+),\s*([A-Za-z ]+)\s+(\d{6})\b",
+        message
+    )
+
+    if match:
+        address = re.sub(
+            r"^(my address is|address is)\s*",
+            "",
+            match.group(1).strip(),
+            flags=re.IGNORECASE
+        )
+
+        details.setdefault("line1", address)
+        details.setdefault("city", match.group(2).strip())
+        details.setdefault("pincode", match.group(4))
+
+    # Recognize nearby landmarks.
+    landmark_match = re.search(
+        r"(?:near|landmark is|opposite|behind)\s+(.+?)(?:[,.;]|$)",
+        message,
+        re.IGNORECASE
+    )
+
+    if landmark_match:
+        details.setdefault("landmark", landmark_match.group(1).strip())
 
     return details
 
@@ -334,7 +364,11 @@ def localized_reply(language, kind, brand_config=None):
             "invalid_pincode":
                 "Please check the pincode and share the correct six-digit number.",
             "need_address":
-                "Please share your complete address, including city, six-digit pincode and nearby landmark."
+                "Please share your complete address, including city, six-digit pincode and nearby landmark.",
+            "address_updated": 
+                "Address updated successfully. Thank you.",
+            "address_validated": 
+                "Address verified. Thank you.",
         },
         "hi": {
             "confirm_reattempt":
@@ -352,7 +386,11 @@ def localized_reply(language, kind, brand_config=None):
             "invalid_pincode":
                 "कृपया पिनकोड जांचें और सही छह अंकों का पिनकोड भेजें।",
             "need_address":
-                "कृपया पूरा पता, शहर, छह अंकों का पिनकोड और पास का लैंडमार्क साझा करें।"
+                "कृपया पूरा पता, शहर, छह अंकों का पिनकोड और पास का लैंडमार्क साझा करें।",
+            "address_updated": 
+                "आपका पता सफलतापूर्वक अपडेट कर दिया गया है। धन्यवाद।",
+            "address_validated": 
+                "पता सत्यापित हो गया है। धन्यवाद।",
         },
         "hinglish": {
             "confirm_reattempt":
@@ -370,7 +408,11 @@ def localized_reply(language, kind, brand_config=None):
             "invalid_pincode":
                 "Pincode check karein aur sahi 6-digit pincode bhejein.",
             "need_address":
-                "Please complete address, city, 6-digit pincode aur nearby landmark share karein."
+                "Please complete address, city, 6-digit pincode aur nearby landmark share karein.",
+            "address_updated": 
+                "Aapka address successfully update ho gaya hai. Thanks.",
+            "address_validated": 
+                "Address verify ho gaya hai. Thanks.",
         },
         "ta": {
             "confirm_reattempt":
@@ -388,7 +430,11 @@ def localized_reply(language, kind, brand_config=None):
             "invalid_pincode":
                 "சரியான ஆறு இலக்க அஞ்சல் குறியீட்டைப் பகிரவும்.",
             "need_address":
-                "முழு முகவரி, நகரம், ஆறு இலக்க அஞ்சல் குறியீடு மற்றும் அருகிலுள்ள அடையாளத்தைக் குறிப்பிடவும்."
+                "முழு முகவரி, நகரம், ஆறு இலக்க அஞ்சல் குறியீடு மற்றும் அருகிலுள்ள அடையாளத்தைக் குறிப்பிடவும்.",
+            "address_updated": 
+                "உங்கள் முகவரி வெற்றிகரமாக புதுப்பிக்கப்பட்டது. நன்றி.",
+            "address_validated": 
+                "முகவரி சரிபார்க்கப்பட்டது. நன்றி.",
         }
     }
 
@@ -409,7 +455,11 @@ def localized_reply(language, kind, brand_config=None):
             "invalid_pincode":
                 "Share a valid six-digit pincode.",
             "need_address":
-                "Share your full address, city, pincode and landmark."
+                "Share your full address, city, pincode and landmark.",
+            "address_updated": 
+                "Address updated successfully. Thank you.",
+            "address_validated": 
+                "Address verified. Thank you.",
         },
         "hi": {
             "confirm_reattempt":
@@ -427,7 +477,11 @@ def localized_reply(language, kind, brand_config=None):
             "invalid_pincode":
                 "सही छह अंकों का पिनकोड भेजें।",
             "need_address":
-                "पूरा पता, शहर, पिनकोड और लैंडमार्क भेजें।"
+                "पूरा पता, शहर, पिनकोड और लैंडमार्क भेजें।",
+            "address_updated": 
+                "आपका पता सफलतापूर्वक अपडेट कर दिया गया है। धन्यवाद।",
+            "address_validated": 
+                "पता सत्यापित हो गया है। धन्यवाद।",                
         },
         "hinglish": {
             "confirm_reattempt":
@@ -445,7 +499,11 @@ def localized_reply(language, kind, brand_config=None):
             "invalid_pincode":
                 "Sahi 6-digit pincode bhejein.",
             "need_address":
-                "Full address, city, pincode aur landmark bhejein."
+                "Full address, city, pincode aur landmark bhejein.",
+            "address_updated": 
+                "Aapka address successfully update ho gaya hai. Thanks.",
+            "address_validated": 
+                "Address verify ho gaya hai. Thanks.",
         },
         "ta": {
             "confirm_reattempt":
@@ -463,7 +521,11 @@ def localized_reply(language, kind, brand_config=None):
             "invalid_pincode":
                 "சரியான ஆறு இலக்க அஞ்சல் குறியீட்டைப் பகிரவும்.",
             "need_address":
-                "முழு முகவரி, நகரம், அஞ்சல் குறியீடு மற்றும் அடையாளத்தைக் குறிப்பிடவும்."
+                "முழு முகவரி, நகரம், அஞ்சல் குறியீடு மற்றும் அடையாளத்தைக் குறிப்பிடவும்.",
+            "address_updated": 
+                "உங்கள் முகவரி வெற்றிகரமாக புதுப்பிக்கப்பட்டது. நன்றி.",
+            "address_validated": 
+                "முகவரி சரிபார்க்கப்பட்டது. நன்றி.",        
         }
     }
 
@@ -815,6 +877,8 @@ def receive_customer_message(
                 "serviceability_unavailable": "serviceability_unavailable",
                 "not_serviceable": "not_serviceable",
                 "invalid_pincode": "invalid_pincode",
+                "address_update_submitted": "address_updated",
+                "validated": "address_validated",
             }.get(status, "need_address")
 
             reply = localized_reply(
