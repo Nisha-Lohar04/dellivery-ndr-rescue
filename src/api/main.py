@@ -276,6 +276,31 @@ def extract_reattempt_details(message, existing_details=None):
     return details
 
 
+def extract_address_details(message, existing_details=None):
+    details = dict(existing_details or {})
+
+    field_mapping = {
+        "address": "line1",
+        "line1": "line1",
+        "landmark": "landmark",
+        "city": "city",
+        "pincode": "pincode",
+    }
+
+    for part in message.split(";"):
+        if ":" not in part:
+            continue
+
+        key, value = part.split(":", 1)
+        key = key.strip().lower()
+        value = value.strip()
+
+        if key in field_mapping and value:
+            details[field_mapping[key]] = value
+
+    return details
+
+
 def is_affirmative(message):
     value = message.strip().lower()
 
@@ -580,6 +605,11 @@ def receive_customer_message(
         details = extract_reattempt_details(
             latest_message,
             conversation["details"]
+        )
+
+        details = extract_address_details(
+            latest_message,
+            details
         )
 
         conversation_store.update_details(
