@@ -639,10 +639,26 @@ def receive_customer_message(
                 )
 
         elif action == "address_update":
-            reply = (
-                "Please share your complete corrected address, "
-                "including your city, six-digit pincode and a nearby landmark."
-            )
+            if status == "serviceability_unavailable":
+                reply = (
+                    "We are temporarily unable to check delivery availability "
+                    "for this pincode. Please try again in a little while."
+                )
+            elif status == "not_serviceable":
+                reply = (
+                    "Sorry, delivery is not available at this pincode. "
+                    "Please share another delivery address."
+                )
+            elif status == "invalid_pincode":
+                reply = (
+                    "The pincode appears to be invalid. "
+                    "Please check it and share the correct six-digit pincode."
+                )
+            else:
+                reply = (
+                    "Please share your complete corrected address, "
+                    "including your city, six-digit pincode and a nearby landmark."
+                )
 
         elif action == "prepaid":
             reply = (

@@ -139,5 +139,28 @@ class TestAddressUpdate(unittest.TestCase):
         self.assertTrue(client.post_called)
 
 
+    def test_tms_serviceability_failure(self):
+        class FailedTMSClient:
+            def check_pincode(self, pincode):
+                raise Exception("TMS unavailable")
+
+        from src.services.address_validator import validate_address
+
+        result = validate_address(
+            {
+                "line1": "Flat 12, MG Road",
+                "landmark": "Near City Mall",
+                "pincode": "411001"
+            },
+            tms_client=FailedTMSClient()
+        )
+
+        self.assertFalse(result["valid"])
+        self.assertEqual(
+            result["status"],
+            "serviceability_unavailable"
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

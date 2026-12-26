@@ -33,8 +33,17 @@ def validate_address(details, must_reject_pincode=None, tms_client=None):
         }
 
     # Check actual pincode serviceability through TMS
+
+    # Check actual pincode serviceability through TMS
     if tms_client is not None:
-        serviceability = tms_client.check_pincode(pincode)
+        try:
+            serviceability = tms_client.check_pincode(pincode)
+        except Exception:
+            return {
+                "valid": False,
+                "status": "serviceability_unavailable",
+                "reason": "Pincode serviceability could not be checked. Please try again."
+            }
 
         if not serviceability.get("valid"):
             return {
@@ -49,6 +58,7 @@ def validate_address(details, must_reject_pincode=None, tms_client=None):
                 "status": "not_serviceable",
                 "reason": "Delivery is not available at this pincode."
             }
+
 
     return {
         "valid": True,
