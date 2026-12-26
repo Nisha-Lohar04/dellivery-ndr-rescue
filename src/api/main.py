@@ -1,17 +1,19 @@
-
 import os
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
-from datetime import date, timedelta
-from pathlib import Path
 from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
 
 from src.services.tms_client import TMSClient
 from src.services.conversation_store import ConversationStore
 from src.services.ndr_workflow import process_ndr
 from src.services.reminder_store import ReminderStore
 from src.agents.rule_engine import decide_action
+from src.config.brand_config import (
+    get_brand_config,
+    EXECUTABLE_ACTIONS,
+)
 
 
 app = FastAPI(
@@ -24,17 +26,22 @@ EVAL_ENABLED = os.getenv(
 ).lower() == "true"
 
 conversation_store = ConversationStore()
-# Keep authenticated TMS clients available during active conversations.
-# API keys are never stored in the SQLite conversation database.
+
+# Keep authenticated TMS clients and brand settings available
+# during active conversations.
 conversation_clients = {}
+conversation_brand_configs = {}
 
 
 class StartConversationRequest(BaseModel):
     awb: str = Field(min_length=1)
     tms_api_key: str = Field(min_length=1)
+    brand_config: dict | None = None
+
 
 class CustomerMessageRequest(BaseModel):
     text: str = Field(min_length=1)
+
 
 def require_eval_enabled():
     if not EVAL_ENABLED:
@@ -44,7 +51,16 @@ def require_eval_enabled():
         )
 
 
-def opening_message(name, reason, language):
+def get_response_language(language, brand_config):
+    if language in brand_config["supported_languages"]:
+        return language
+
+    return "en"
+
+
+def opening_message(name, reason, language, brand_config=None):
+    brand_config = get_brand_config(brand_config)
+    language = get_response_language(language, brand_config)
     name = name or "there"
 
     messages = {
@@ -99,10 +115,13 @@ def opening_message(name, reason, language):
     }
 
     language_messages = messages.get(language, messages["en"])
-    return language_messages.get(
+
+    message = language_messages.get(
         reason,
         language_messages["CUSTOMER_NOT_REACHABLE"]
     )
+
+    return f"{brand_config['brand_name']}: {message}"
 
 
 @app.get("/health")
@@ -115,15 +134,22 @@ def evaluation_status():
     return {"enabled": EVAL_ENABLED}
 
 
-
 @app.post("/api/eval/conversations")
 def start_conversation(request: StartConversationRequest):
     require_eval_enabled()
 
     try:
+        brand_config = get_brand_config(request.brand_config)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    try:
         client = TMSClient(api_key=request.tms_api_key)
 
-                # Get the NDR event to obtain the failure reason
+        # Find the open NDR event for this shipment.
         page = 1
         ndr = None
 
@@ -158,7 +184,7 @@ def start_conversation(request: StartConversationRequest):
                 detail="Open NDR event not found for this AWB"
             )
 
-        # Get current shipment status
+        # Get current shipment status.
         shipment = client.get_shipment(request.awb)
 
         if shipment.get("status") != "NDR":
@@ -167,7 +193,7 @@ def start_conversation(request: StartConversationRequest):
                 detail="Shipment does not have an active NDR"
             )
 
-        # Combine NDR event and shipment information
+        # Combine NDR event and shipment information.
         combined_shipment = {
             **ndr,
             **shipment,
@@ -176,19 +202,22 @@ def start_conversation(request: StartConversationRequest):
             "address": ndr.get("address") or shipment.get("address", {})
         }
 
-        conversation = conversation_store.create(
-            combined_shipment
-        )
-        conversation_clients[conversation["conversation_id"]] = client
+        conversation = conversation_store.create(combined_shipment)
+
+        conversation_id = conversation["conversation_id"]
+
+        conversation_clients[conversation_id] = client
+        conversation_brand_configs[conversation_id] = brand_config
 
         message = opening_message(
             conversation["customer_name"],
             conversation["reason_code"],
-            conversation["language"]
+            conversation["language"],
+            brand_config
         )
 
         return {
-            "conversation_id": conversation["conversation_id"],
+            "conversation_id": conversation_id,
             "messages": [
                 {"text": message}
             ]
@@ -203,19 +232,20 @@ def start_conversation(request: StartConversationRequest):
             detail=f"Unable to start conversation: {str(error)}"
         )
 
+
 def extract_reattempt_details(message, existing_details=None):
     message = message.lower()
     details = dict(existing_details or {})
 
-    # Identify the preferred day
-    if "tomorrow" in message:
-        details["day_offset"] = 1
-    elif "day after tomorrow" in message:
+    # English day preferences.
+    if "day after tomorrow" in message:
         details["day_offset"] = 2
+    elif "tomorrow" in message:
+        details["day_offset"] = 1
     elif "today" in message:
         details["day_offset"] = 0
 
-    # Identify the preferred time slot
+    # English time preferences.
     if "morning" in message:
         details["slot"] = "morning"
     elif "afternoon" in message:
@@ -223,59 +253,153 @@ def extract_reattempt_details(message, existing_details=None):
     elif "evening" in message:
         details["slot"] = "evening"
 
-    # Hindi / Hinglish / Tamil day and slot hints (keep existing values if absent).
-    if any(term in message for term in ("कल", "kal", "நாளை")):
-        details["day_offset"] = 1
+    # Hindi / Hinglish / Tamil day preferences.
     if any(term in message for term in ("परसों", "parso", "நாளை மறுநாள்")):
         details["day_offset"] = 2
-    if any(term in message for term in ("आज", "aaj", "இன்று")):
+    elif any(term in message for term in ("कल", "kal", "நாளை")):
+        details["day_offset"] = 1
+    elif any(term in message for term in ("आज", "aaj", "இன்று")):
         details["day_offset"] = 0
+
+    # Hindi / Hinglish / Tamil time preferences.
     if any(term in message for term in ("सुबह", "subah", "காலை")):
         details["slot"] = "morning"
     elif any(term in message for term in ("दोपहर", "dopahar", "மதியம்")):
         details["slot"] = "afternoon"
     elif any(term in message for term in ("शाम", "shaam", "மாலை")):
         details["slot"] = "evening"
+
     return details
 
 
 def is_affirmative(message):
     value = message.strip().lower()
+
     return value in {
-        "yes", "yes please", "confirm", "confirmed", "correct", "okay", "ok",
-        "haan", "han", "ji haan", "हाँ", "हां", "ठीक है", "सही है",
-        "ஆம்", "சரி", "ஆமாம்"
+        "yes", "yes please", "confirm", "confirmed", "correct",
+        "okay", "ok", "haan", "han", "ji haan", "हाँ", "हां",
+        "ठीक है", "सही है", "ஆம்", "சரி", "ஆமாம்"
     }
 
 
-def localized_reply(language, kind):
+
+def localized_reply(language, kind, brand_config=None):
+    brand_config = get_brand_config(brand_config)
+    language = get_response_language(language, brand_config)
+    tone = brand_config["tone"]
+
     replies = {
         "en": {
-            "confirm_reattempt": "Please confirm: should we schedule delivery for the selected day and time? Reply YES to confirm.",
-            "need_reattempt": "Please share your preferred day (today, tomorrow or day after tomorrow) and time slot (morning, afternoon or evening).",
-            "scheduled": "Your delivery reattempt has been scheduled. Thank you.",
-            "confirm_rto": "You requested to cancel this delivery. Please confirm: do you want us to return the order? Reply YES to confirm.",
+            "confirm_reattempt":
+                "Please confirm: should we schedule delivery for the selected day and time? Reply YES to confirm.",
+            "need_reattempt":
+                "Please share your preferred day (today, tomorrow or day after tomorrow) and time slot (morning, afternoon or evening).",
+            "scheduled":
+                "Your delivery reattempt has been scheduled. Thank you.",
+            "confirm_rto":
+                "You requested to cancel this delivery. Please confirm: do you want us to return the order? Reply YES to confirm."
         },
         "hi": {
-            "confirm_reattempt": "कृपया पुष्टि करें: क्या हम चुने हुए दिन और समय पर दोबारा डिलीवरी तय करें? पुष्टि के लिए हाँ लिखें।",
-            "need_reattempt": "कृपया पसंदीदा दिन और समय बताएं: सुबह, दोपहर या शाम।",
-            "scheduled": "आपकी दोबारा डिलीवरी तय कर दी गई है। धन्यवाद।",
-            "confirm_rto": "आपने डिलीवरी रद्द करने का अनुरोध किया है। क्या आप पुष्टि करते हैं कि ऑर्डर वापस भेज दिया जाए? पुष्टि के लिए हाँ लिखें।",
+            "confirm_reattempt":
+                "कृपया पुष्टि करें: क्या हम चुने हुए दिन और समय पर दोबारा डिलीवरी तय करें? पुष्टि के लिए हाँ लिखें।",
+            "need_reattempt":
+                "कृपया पसंदीदा दिन और समय बताएं: सुबह, दोपहर या शाम।",
+            "scheduled":
+                "आपकी दोबारा डिलीवरी तय कर दी गई है। धन्यवाद।",
+            "confirm_rto":
+                "आपने डिलीवरी रद्द करने का अनुरोध किया है। क्या आप पुष्टि करते हैं कि ऑर्डर वापस भेज दिया जाए? पुष्टि के लिए हाँ लिखें।"
         },
         "hinglish": {
-            "confirm_reattempt": "Confirm karein: kya hum selected day aur time par delivery schedule karein? Confirm karne ke liye YES likhein.",
-            "need_reattempt": "Please preferred day aur time slot batayein: morning, afternoon ya evening.",
-            "scheduled": "Aapki delivery reattempt schedule ho gayi hai. Dhanyavaad.",
-            "confirm_rto": "Aapne delivery cancel karne ko kaha hai. Kya order return karne ki confirmation dete hain? YES likhein.",
+            "confirm_reattempt":
+                "Confirm karein: kya hum selected day aur time par delivery schedule karein? Confirm karne ke liye YES likhein.",
+            "need_reattempt":
+                "Please preferred day aur time slot batayein: morning, afternoon ya evening.",
+            "scheduled":
+                "Aapki delivery reattempt schedule ho gayi hai. Dhanyavaad.",
+            "confirm_rto":
+                "Aapne delivery cancel karne ko kaha hai. Kya order return karne ki confirmation dete hain? YES likhein."
         },
         "ta": {
-            "confirm_reattempt": "உறுதிப்படுத்தவும்: தேர்ந்தெடுத்த நாள் மற்றும் நேரத்தில் மீண்டும் டெலிவரி செய்யலாமா? ஆம் என்று பதிலளிக்கவும்.",
-            "need_reattempt": "உங்களுக்கு ஏற்ற நாள் மற்றும் நேரத்தைத் தெரிவிக்கவும்: காலை, மதியம் அல்லது மாலை.",
-            "scheduled": "உங்கள் மறுடெலிவரி திட்டமிடப்பட்டது. நன்றி.",
-            "confirm_rto": "டெலிவரியை ரத்து செய்யக் கேட்டுள்ளீர்கள். ஆர்டரைத் திருப்பி அனுப்ப உறுதிப்படுத்துகிறீர்களா? ஆம் என்று பதிலளிக்கவும்.",
-        },
+            "confirm_reattempt":
+                "உறுதிப்படுத்தவும்: தேர்ந்தெடுத்த நாள் மற்றும் நேரத்தில் மீண்டும் டெலிவரி செய்யலாமா? ஆம் என்று பதிலளிக்கவும்.",
+            "need_reattempt":
+                "உங்களுக்கு ஏற்ற நாள் மற்றும் நேரத்தைத் தெரிவிக்கவும்: காலை, மதியம் அல்லது மாலை.",
+            "scheduled":
+                "உங்கள் மறுடெலிவரி திட்டமிடப்பட்டது. நன்றி.",
+            "confirm_rto":
+                "டெலிவரியை ரத்து செய்யக் கேட்டுள்ளீர்கள். ஆர்டரைத் திருப்பி அனுப்ப உறுதிப்படுத்துகிறீர்களா? ஆம் என்று பதிலளிக்கவும்."
+        }
     }
-    return replies.get(language, replies["en"])[kind]
+
+    concise_replies = {
+        "en": {
+            "confirm_reattempt":
+                "Schedule delivery for the selected time? Reply YES to confirm.",
+            "need_reattempt":
+                "Share your preferred day and slot: morning, afternoon or evening.",
+            "scheduled":
+                "Delivery reattempt scheduled. Thank you.",
+            "confirm_rto":
+                "Confirm order return? Reply YES to proceed."
+        },
+        "hi": {
+            "confirm_reattempt":
+                "चुने हुए समय पर डिलीवरी तय करें? पुष्टि के लिए हाँ लिखें।",
+            "need_reattempt":
+                "पसंदीदा दिन और समय बताएं: सुबह, दोपहर या शाम।",
+            "scheduled":
+                "दोबारा डिलीवरी तय हो गई है। धन्यवाद।",
+            "confirm_rto":
+                "क्या ऑर्डर वापस भेजें? पुष्टि के लिए हाँ लिखें।"
+        },
+        "hinglish": {
+            "confirm_reattempt":
+                "Selected time par delivery schedule karein? YES likhein.",
+            "need_reattempt":
+                "Preferred day aur slot batayein: morning, afternoon ya evening.",
+            "scheduled":
+                "Delivery reattempt schedule ho gayi. Thanks.",
+            "confirm_rto":
+                "Order return karein? Confirm karne ke liye YES likhein."
+        },
+        "ta": {
+            "confirm_reattempt":
+                "தேர்ந்தெடுத்த நேரத்தில் டெலிவரி செய்யலாமா? ஆம் என்று பதிலளிக்கவும்.",
+            "need_reattempt":
+                "விருப்பமான நாள் மற்றும் நேரத்தைக் கூறவும்: காலை, மதியம் அல்லது மாலை.",
+            "scheduled":
+                "மறுடெலிவரி திட்டமிடப்பட்டது. நன்றி.",
+            "confirm_rto":
+                "ஆர்டரைத் திருப்பி அனுப்பலாமா? ஆம் என்று உறுதிப்படுத்தவும்."
+        }
+    }
+
+    friendly_closings = {
+        "en": " We're here to help!",
+        "hi": " हम आपकी मदद के लिए उपलब्ध हैं!",
+        "hinglish": " Hum aapki help ke liye available hain!",
+        "ta": " நாங்கள் உதவ தயாராக இருக்கிறோம்!"
+    }
+
+    professional_openings = {
+        "en": "Dear customer, ",
+        "hi": "आदरणीय ग्राहक, ",
+        "hinglish": "Dear customer, ",
+        "ta": "மதிப்பிற்குரிய வாடிக்கையாளரே, "
+    }
+
+    if tone == "concise":
+        return concise_replies[language][kind]
+
+    message = replies[language][kind]
+
+    if tone == "friendly":
+        return message + friendly_closings[language]
+
+    if tone == "professional":
+        return professional_openings[language] + message
+
+    return message
 
 
 @app.post("/api/eval/conversations/{conversation_id}/messages")
@@ -286,7 +410,7 @@ def receive_customer_message(
     require_eval_enabled()
 
     try:
-        # Find the conversation
+        # Find the conversation.
         conversation = conversation_store.get(conversation_id)
 
         if conversation is None:
@@ -301,75 +425,137 @@ def receive_customer_message(
                 detail="Conversation is already closed"
             )
 
-        # Save the customer's reply
+        # Get this conversation's brand configuration.
+        brand_config = conversation_brand_configs.get(
+            conversation_id,
+            get_brand_config()
+        )
+
+        # Save the customer's reply.
         conversation = conversation_store.add_customer_message(
             conversation_id,
             request.text.strip()
         )
 
-        # Extract delivery preferences from the latest customer message
         latest_message = conversation["customer_turns"][-1]
 
+        # Extract delivery preferences.
         details = extract_reattempt_details(
             latest_message,
             conversation["details"]
         )
 
-        # Save the updated details
         conversation_store.update_details(
             conversation_id,
             details
         )
 
+        # Identify the requested action.
+        detected = decide_action(
+            conversation["customer_turns"],
+            conversation["reason_code"]
+        )["action"]
 
-        # Require an explicit YES before any reattempt is written to the TMS.
-        detected = decide_action(conversation["customer_turns"], conversation["reason_code"])["action"]
-                # Require explicit confirmation before RTO.
-        if detected == "rto":
+        # Check whether this brand allows the detected action.
+        action_enabled = (
+            detected not in EXECUTABLE_ACTIONS
+            or detected in brand_config["allowed_actions"]
+        )
+
+        customer_refused = False
+
+        # Require explicit confirmation before RTO,
+        # but only if the brand allows RTO.
+        if detected == "rto" and action_enabled:
+
             if not details.get("rto_confirmation_pending"):
                 details["rto_confirmation_pending"] = True
-                conversation_store.update_details(conversation_id, details)
-                reply = localized_reply(
-                    conversation["language"], "confirm_rto"
+
+                conversation_store.update_details(
+                    conversation_id, details
                 )
+
+                reply = localized_reply(
+                    conversation["language"],
+                    "confirm_rto",
+                    brand_config
+                )
+
                 conversation_store.add_assistant_message(
                     conversation_id, reply
                 )
+
                 return {"messages": [{"text": reply}]}
 
             if not is_affirmative(latest_message):
                 reply = localized_reply(
-                    conversation["language"], "confirm_rto"
+                    conversation["language"],
+                    "confirm_rto",
+                    brand_config
                 )
+
                 conversation_store.add_assistant_message(
                     conversation_id, reply
                 )
+
                 return {"messages": [{"text": reply}]}
 
-            customer_refused = (
-            detected == "rto"
-            and bool(details.get("rto_confirmation_pending"))
-            and is_affirmative(latest_message)
-        )
-
-        if customer_refused:
+            customer_refused = True
             details["rto_confirmation_pending"] = False
-            conversation_store.update_details(conversation_id, details)
 
-        if detected == "reattempt":
-            if details.get("day_offset") is None or not details.get("slot"):
-                reply = localized_reply(conversation["language"], "need_reattempt")
-                conversation_store.add_assistant_message(conversation_id, reply)
+            conversation_store.update_details(
+                conversation_id, details
+            )
+
+        # Require explicit confirmation before reattempt,
+        # but only if the brand allows reattempt.
+        if detected == "reattempt" and action_enabled:
+
+            if (
+                details.get("day_offset") is None
+                or not details.get("slot")
+            ):
+                reply = localized_reply(
+                    conversation["language"],
+                    "need_reattempt",
+                    brand_config
+                )
+
+                conversation_store.add_assistant_message(
+                    conversation_id, reply
+                )
+
                 return {"messages": [{"text": reply}]}
-            if not details.get("reattempt_confirmation_pending") or not is_affirmative(latest_message):
+
+            if (
+                not details.get("reattempt_confirmation_pending")
+                or not is_affirmative(latest_message)
+            ):
                 details["reattempt_confirmation_pending"] = True
-                conversation_store.update_details(conversation_id, details)
-                reply = localized_reply(conversation["language"], "confirm_reattempt")
-                conversation_store.add_assistant_message(conversation_id, reply)
+
+                conversation_store.update_details(
+                    conversation_id, details
+                )
+
+                reply = localized_reply(
+                    conversation["language"],
+                    "confirm_reattempt",
+                    brand_config
+                )
+
+                conversation_store.add_assistant_message(
+                    conversation_id, reply
+                )
+
                 return {"messages": [{"text": reply}]}
+
             details["reattempt_confirmation_pending"] = False
 
-        # Retrieve the authenticated TMS client for this conversation
+            conversation_store.update_details(
+                conversation_id, details
+            )
+
+        # Retrieve the authenticated TMS client.
         client = conversation_clients.get(conversation_id)
 
         if client is None:
@@ -378,7 +564,7 @@ def receive_customer_message(
                 detail="TMS session unavailable. Please start a new conversation."
             )
 
-        # Process the reply and connect it to TMS
+        # Process the customer reply.
         result = process_ndr(
             customer_turns=conversation["customer_turns"],
             reason_code=conversation["reason_code"],
@@ -389,19 +575,42 @@ def receive_customer_message(
             awb=conversation["awb"],
             idempotency_key=f"ndr-rescue:{conversation_id}:{detected}",
             customer_consented=is_affirmative(latest_message),
-            customer_refused=customer_refused
-        )        
+            customer_refused=customer_refused,
+            brand_config=brand_config
+        )
 
         action = result["action"]
         status = result["status"]
+
+        # Record the workflow result for the audit timeline.
         conversation_store.record_event(
-            conversation_id, conversation["awb"], "workflow_result",
-            metadata={"action": action, "status": status}
+            conversation_id,
+            conversation["awb"],
+            "workflow_result",
+            metadata={
+                "action": action,
+                "status": status
+            }
         )
 
-        # Generate a response based on the identified action
+        # Explain when an action is disabled by the brand.
+        if status == "brand_action_disabled":
+            reply = (
+                f"{brand_config['brand_name']} cannot currently "
+                "process this request. Please contact customer "
+                "support for assistance."
+            )
+
+            conversation_store.add_assistant_message(
+                conversation_id, reply
+            )
+
+            return {"messages": [{"text": reply}]}
+
+        # Generate a response based on the identified action.
         if action == "opt_out":
             conversation_store.close(conversation_id)
+
             reply = (
                 "Understood. We will stop sending you delivery-related "
                 "messages."
@@ -409,6 +618,7 @@ def receive_customer_message(
 
         elif action == "close_politely":
             conversation_store.close(conversation_id)
+
             reply = (
                 "We understand. Thank you for your time. "
                 "We will close this conversation."
@@ -416,9 +626,17 @@ def receive_customer_message(
 
         elif action == "reattempt":
             if status == "reattempt_submitted":
-                reply = localized_reply(conversation["language"], "scheduled")
+                reply = localized_reply(
+                    conversation["language"],
+                    "scheduled",
+                    brand_config
+                )
             else:
-                reply = localized_reply(conversation["language"], "need_reattempt")
+                reply = localized_reply(
+                    conversation["language"],
+                    "need_reattempt",
+                    brand_config
+                )
 
         elif action == "address_update":
             reply = (
@@ -456,9 +674,15 @@ def receive_customer_message(
                 "how you would like us to help with your delivery?"
             )
 
-        conversation_store.add_assistant_message(conversation_id, reply)
+        conversation_store.add_assistant_message(
+            conversation_id, reply
+        )
+
         if status == "human_handoff":
-            conversation_store.set_status(conversation_id, "human_takeover")
+            conversation_store.set_status(
+                conversation_id, "human_takeover"
+            )
+
         return {"messages": [{"text": reply}]}
 
     except HTTPException:
@@ -473,10 +697,18 @@ def receive_customer_message(
 
 @app.get("/api/ops/conversations")
 def ops_list_conversations(status: str = None):
-    allowed = {"active", "closed", "human_takeover", "opted_out"}
+    allowed = {
+        "active",
+        "closed",
+        "human_takeover",
+        "opted_out"
+    }
 
     if status and status not in allowed:
-        raise HTTPException(status_code=400, detail="Invalid status")
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid status"
+        )
 
     conversations = conversation_store.list_conversations(status)
 
@@ -498,12 +730,16 @@ def ops_get_conversation(conversation_id: str):
     conversation = conversation_store.get(conversation_id)
 
     if not conversation:
-        raise HTTPException(status_code=404, detail="Not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Not found"
+        )
 
     return {
         "conversation": conversation,
         "timeline": conversation_store.get_timeline(
-            conversation["awb"], conversation_id
+            conversation["awb"],
+            conversation_id
         )
     }
 
@@ -516,16 +752,21 @@ def ops_metrics():
 @app.post("/api/ops/conversations/{conversation_id}/takeover")
 def ops_takeover(conversation_id: str):
     success = conversation_store.set_status(
-        conversation_id, "human_takeover"
+        conversation_id,
+        "human_takeover"
     )
 
     if not success:
-        raise HTTPException(status_code=404, detail="Not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Not found"
+        )
 
     return {"status": "human_takeover"}
+
 
 @app.get("/ops", response_class=HTMLResponse)
 def operations_dashboard():
     dashboard_path = Path(__file__).with_name("dashboard.html")
-    return dashboard_path.read_text(encoding="utf-8")
 
+    return dashboard_path.read_text(encoding="utf-8")
