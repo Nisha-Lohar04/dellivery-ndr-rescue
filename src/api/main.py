@@ -297,7 +297,15 @@ def localized_reply(language, kind, brand_config=None):
             "scheduled":
                 "Your delivery reattempt has been scheduled. Thank you.",
             "confirm_rto":
-                "You requested to cancel this delivery. Please confirm: do you want us to return the order? Reply YES to confirm."
+                "You requested to cancel this delivery. Please confirm: do you want us to return the order? Reply YES to confirm.",
+            "serviceability_unavailable":
+                "We cannot check delivery availability right now. Please try again shortly.",
+            "not_serviceable":
+                "Delivery is unavailable at this pincode. Please share another address.",
+            "invalid_pincode":
+                "Please check the pincode and share the correct six-digit number.",
+            "need_address":
+                "Please share your complete address, including city, six-digit pincode and nearby landmark."
         },
         "hi": {
             "confirm_reattempt":
@@ -307,7 +315,15 @@ def localized_reply(language, kind, brand_config=None):
             "scheduled":
                 "आपकी दोबारा डिलीवरी तय कर दी गई है। धन्यवाद।",
             "confirm_rto":
-                "आपने डिलीवरी रद्द करने का अनुरोध किया है। क्या आप पुष्टि करते हैं कि ऑर्डर वापस भेज दिया जाए? पुष्टि के लिए हाँ लिखें।"
+                "आपने डिलीवरी रद्द करने का अनुरोध किया है। क्या आप पुष्टि करते हैं कि ऑर्डर वापस भेज दिया जाए? पुष्टि के लिए हाँ लिखें।",
+            "serviceability_unavailable":
+                "अभी हम इस पिनकोड पर डिलीवरी की उपलब्धता नहीं जांच पा रहे हैं। कृपया थोड़ी देर बाद कोशिश करें।",
+            "not_serviceable":
+                "इस पिनकोड पर डिलीवरी उपलब्ध नहीं है। कृपया कोई दूसरा पता साझा करें।",
+            "invalid_pincode":
+                "कृपया पिनकोड जांचें और सही छह अंकों का पिनकोड भेजें।",
+            "need_address":
+                "कृपया पूरा पता, शहर, छह अंकों का पिनकोड और पास का लैंडमार्क साझा करें।"
         },
         "hinglish": {
             "confirm_reattempt":
@@ -317,7 +333,15 @@ def localized_reply(language, kind, brand_config=None):
             "scheduled":
                 "Aapki delivery reattempt schedule ho gayi hai. Dhanyavaad.",
             "confirm_rto":
-                "Aapne delivery cancel karne ko kaha hai. Kya order return karne ki confirmation dete hain? YES likhein."
+                "Aapne delivery cancel karne ko kaha hai. Kya order return karne ki confirmation dete hain? YES likhein.",
+            "serviceability_unavailable":
+                "Abhi hum is pincode par delivery availability check nahi kar pa rahe hain. Thodi der baad try karein.",
+            "not_serviceable":
+                "Is pincode par delivery available nahi hai. Please doosra address share karein.",
+            "invalid_pincode":
+                "Pincode check karein aur sahi 6-digit pincode bhejein.",
+            "need_address":
+                "Please complete address, city, 6-digit pincode aur nearby landmark share karein."
         },
         "ta": {
             "confirm_reattempt":
@@ -327,7 +351,15 @@ def localized_reply(language, kind, brand_config=None):
             "scheduled":
                 "உங்கள் மறுடெலிவரி திட்டமிடப்பட்டது. நன்றி.",
             "confirm_rto":
-                "டெலிவரியை ரத்து செய்யக் கேட்டுள்ளீர்கள். ஆர்டரைத் திருப்பி அனுப்ப உறுதிப்படுத்துகிறீர்களா? ஆம் என்று பதிலளிக்கவும்."
+                "டெலிவரியை ரத்து செய்யக் கேட்டுள்ளீர்கள். ஆர்டரைத் திருப்பி அனுப்ப உறுதிப்படுத்துகிறீர்களா? ஆம் என்று பதிலளிக்கவும்.",
+            "serviceability_unavailable":
+                "தற்போது இந்த அஞ்சல் குறியீட்டிற்கான டெலிவரி வசதியைச் சரிபார்க்க முடியவில்லை. சிறிது நேரம் கழித்து முயற்சிக்கவும்.",
+            "not_serviceable":
+                "இந்த அஞ்சல் குறியீட்டிற்கு டெலிவரி வசதி இல்லை. வேறு முகவரியைப் பகிரவும்.",
+            "invalid_pincode":
+                "சரியான ஆறு இலக்க அஞ்சல் குறியீட்டைப் பகிரவும்.",
+            "need_address":
+                "முழு முகவரி, நகரம், ஆறு இலக்க அஞ்சல் குறியீடு மற்றும் அருகிலுள்ள அடையாளத்தைக் குறிப்பிடவும்."
         }
     }
 
@@ -340,7 +372,15 @@ def localized_reply(language, kind, brand_config=None):
             "scheduled":
                 "Delivery reattempt scheduled. Thank you.",
             "confirm_rto":
-                "Confirm order return? Reply YES to proceed."
+                "Confirm order return? Reply YES to proceed.",
+            "serviceability_unavailable":
+                "Delivery check unavailable. Try again shortly.",
+            "not_serviceable":
+                "Delivery unavailable here. Share another address.",
+            "invalid_pincode":
+                "Share a valid six-digit pincode.",
+            "need_address":
+                "Share your full address, city, pincode and landmark."
         },
         "hi": {
             "confirm_reattempt":
@@ -350,7 +390,15 @@ def localized_reply(language, kind, brand_config=None):
             "scheduled":
                 "दोबारा डिलीवरी तय हो गई है। धन्यवाद।",
             "confirm_rto":
-                "क्या ऑर्डर वापस भेजें? पुष्टि के लिए हाँ लिखें।"
+                "क्या ऑर्डर वापस भेजें? पुष्टि के लिए हाँ लिखें।",
+            "serviceability_unavailable":
+                "डिलीवरी की जांच अभी उपलब्ध नहीं है। बाद में कोशिश करें।",
+            "not_serviceable":
+                "यहाँ डिलीवरी उपलब्ध नहीं है। दूसरा पता भेजें।",
+            "invalid_pincode":
+                "सही छह अंकों का पिनकोड भेजें।",
+            "need_address":
+                "पूरा पता, शहर, पिनकोड और लैंडमार्क भेजें।"
         },
         "hinglish": {
             "confirm_reattempt":
@@ -360,7 +408,15 @@ def localized_reply(language, kind, brand_config=None):
             "scheduled":
                 "Delivery reattempt schedule ho gayi. Thanks.",
             "confirm_rto":
-                "Order return karein? Confirm karne ke liye YES likhein."
+                "Order return karein? Confirm karne ke liye YES likhein.",
+            "serviceability_unavailable":
+                "Delivery check abhi unavailable hai. Baad mein try karein.",
+            "not_serviceable":
+                "Yahan delivery available nahi hai. Doosra address bhejein.",
+            "invalid_pincode":
+                "Sahi 6-digit pincode bhejein.",
+            "need_address":
+                "Full address, city, pincode aur landmark bhejein."
         },
         "ta": {
             "confirm_reattempt":
@@ -370,7 +426,15 @@ def localized_reply(language, kind, brand_config=None):
             "scheduled":
                 "மறுடெலிவரி திட்டமிடப்பட்டது. நன்றி.",
             "confirm_rto":
-                "ஆர்டரைத் திருப்பி அனுப்பலாமா? ஆம் என்று உறுதிப்படுத்தவும்."
+                "ஆர்டரைத் திருப்பி அனுப்பலாமா? ஆம் என்று உறுதிப்படுத்தவும்.",
+            "serviceability_unavailable":
+                "டெலிவரி சரிபார்ப்பு இப்போது கிடைக்கவில்லை. பின்னர் முயற்சிக்கவும்.",
+            "not_serviceable":
+                "இங்கு டெலிவரி வசதி இல்லை. வேறு முகவரியைப் பகிரவும்.",
+            "invalid_pincode":
+                "சரியான ஆறு இலக்க அஞ்சல் குறியீட்டைப் பகிரவும்.",
+            "need_address":
+                "முழு முகவரி, நகரம், அஞ்சல் குறியீடு மற்றும் அடையாளத்தைக் குறிப்பிடவும்."
         }
     }
 
@@ -639,26 +703,17 @@ def receive_customer_message(
                 )
 
         elif action == "address_update":
-            if status == "serviceability_unavailable":
-                reply = (
-                    "We are temporarily unable to check delivery availability "
-                    "for this pincode. Please try again in a little while."
-                )
-            elif status == "not_serviceable":
-                reply = (
-                    "Sorry, delivery is not available at this pincode. "
-                    "Please share another delivery address."
-                )
-            elif status == "invalid_pincode":
-                reply = (
-                    "The pincode appears to be invalid. "
-                    "Please check it and share the correct six-digit pincode."
-                )
-            else:
-                reply = (
-                    "Please share your complete corrected address, "
-                    "including your city, six-digit pincode and a nearby landmark."
-                )
+            reply_kind = {
+                "serviceability_unavailable": "serviceability_unavailable",
+                "not_serviceable": "not_serviceable",
+                "invalid_pincode": "invalid_pincode",
+            }.get(status, "need_address")
+
+            reply = localized_reply(
+                conversation["language"],
+                reply_kind,
+                brand_config
+            )
 
         elif action == "prepaid":
             reply = (

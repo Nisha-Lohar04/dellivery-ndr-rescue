@@ -66,6 +66,35 @@ class TestBrandConfig(unittest.TestCase):
         self.assertEqual(reply, "Delivery reattempt scheduled. Thank you.")
 
 
+    def test_address_update_replies_support_all_languages_and_tones(self):
+        from src.api.main import localized_reply
+
+        languages = ["en", "hi", "hinglish", "ta"]
+        tones = ["friendly", "professional", "concise"]
+        reply_kinds = [
+            "serviceability_unavailable",
+            "not_serviceable",
+            "invalid_pincode",
+            "need_address",
+        ]
+
+        for language in languages:
+            for tone in tones:
+                for kind in reply_kinds:
+                    with self.subTest(
+                        language=language,
+                        tone=tone,
+                        kind=kind
+                    ):
+                        reply = localized_reply(
+                            language,
+                            kind,
+                            {"tone": tone}
+                        )
+
+                        self.assertIsInstance(reply, str)
+                        self.assertTrue(reply.strip())
+
 
 if __name__ == "__main__":
     unittest.main()
