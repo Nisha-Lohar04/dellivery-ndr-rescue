@@ -6,6 +6,7 @@ from pathlib import Path
 from contextlib import closing
 from datetime import datetime, timezone
 import re
+import os
 
 
 def mask_pii(message):
@@ -214,11 +215,13 @@ class ConversationStore:
         return conversations
 
 
+    
     def get_metrics(self):
         conversations = self.list_conversations()
         unique_awbs = {item["awb"] for item in conversations}
         resolved_awbs = set()
         rescued_awbs = set()
+        resolution_times = []
 
         for item in conversations:
             awb = item["awb"]
@@ -226,6 +229,33 @@ class ConversationStore:
 
             if item["status"] == "closed":
                 resolved_awbs.add(awb)
+
+                started_at = next(
+                    (
+                        event["created_at"]
+                        for event in events
+                        if event["event_type"] == "conversation_started"
+                    ),
+                    None
+                )
+
+                resolved_at = next(
+                    (
+                        event["created_at"]
+                        for event in reversed(events)
+                        if event["event_type"] == "status_changed"
+                        and event["metadata"].get("status") == "closed"
+                    ),
+                    None
+                )
+
+                if started_at and resolved_at:
+                    start = datetime.fromisoformat(started_at)
+                    end = datetime.fromisoformat(resolved_at)
+                    duration = (end - start).total_seconds()
+
+                    if duration >= 0:
+                        resolution_times.append(duration)
 
             if any(
                 event["event_type"] == "workflow_result"
@@ -239,6 +269,37 @@ class ConversationStore:
                 for event in events
             ):
                 rescued_awbs.add(awb)
+        prompt_tokens = 0
+        completion_tokens = 0
+
+        usage_db = Path(os.getenv("GROQ_USAGE_DB", "data/groq_usage.db"))
+
+        if usage_db.exists():
+            try:
+                with sqlite3.connect(usage_db) as conn:
+                    row = conn.execute("""
+                        SELECT COALESCE(SUM(prompt_tokens), 0),
+                               COALESCE(SUM(completion_tokens), 0)
+                        FROM groq_usage
+                    """).fetchone()
+                    prompt_tokens, completion_tokens = row
+            except sqlite3.Error:
+                pass
+
+        input_rate = os.getenv("GROQ_INPUT_COST_PER_MILLION")
+        output_rate = os.getenv("GROQ_OUTPUT_COST_PER_MILLION")
+
+        llm_cost = None
+        cost_per_rescue = None
+
+        if input_rate and output_rate and (prompt_tokens or completion_tokens):
+            llm_cost = (
+                prompt_tokens * float(input_rate)
+                + completion_tokens * float(output_rate)
+            ) / 1_000_000
+
+            if rescued_awbs:
+                cost_per_rescue = round(llm_cost / len(rescued_awbs), 6)
 
         total = len(unique_awbs)
 
@@ -248,7 +309,14 @@ class ConversationStore:
             "rescued": len(rescued_awbs),
             "rescue_rate": round(
                 len(rescued_awbs) / total * 100, 2
-            ) if total else 0
+            ) if total else 0,
+            "average_time_to_resolve_seconds": round(
+                sum(resolution_times) / len(resolution_times), 2
+            ) if resolution_times else 0,
+                        "llm_prompt_tokens": prompt_tokens,
+            "llm_completion_tokens": completion_tokens,
+            "llm_cost": round(llm_cost, 6) if llm_cost is not None else None,
+            "llm_cost_per_rescued_shipment": cost_per_rescue,
         }
 
 

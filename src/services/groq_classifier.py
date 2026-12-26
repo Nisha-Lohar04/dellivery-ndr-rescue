@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import sqlite3
 
 import requests
 
@@ -10,6 +11,7 @@ from src.services.conversation_store import mask_pii
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+USAGE_DB = os.getenv("GROQ_USAGE_DB", "data/groq_usage.db")
 
 ALLOWED_ACTIONS = {
     "reattempt",
@@ -26,26 +28,57 @@ ALLOWED_ACTIONS = {
 def mask_for_llm(message):
     """Remove common personal and shipment identifiers before sending."""
     message = mask_pii(message)
-
-    # Mask six-digit Indian PIN codes.
     message = re.sub(r"(?<!\d)\d{6}(?!\d)", "[PINCODE]", message)
-
-    # Mask shipment references such as ABC12345678.
     message = re.sub(
         r"\b[A-Z]{2,5}\d{6,}\b",
         "[REFERENCE]",
         message,
         flags=re.IGNORECASE,
     )
-
     return message
 
 
+def record_usage(usage):
+    """Store actual token counts returned by Groq."""
+    if not isinstance(usage, dict):
+        return
+
+    prompt_tokens = usage.get("prompt_tokens")
+    completion_tokens = usage.get("completion_tokens")
+
+    if not isinstance(prompt_tokens, int) or not isinstance(completion_tokens, int):
+        return
+
+    os.makedirs(os.path.dirname(USAGE_DB) or ".", exist_ok=True)
+
+    with sqlite3.connect(USAGE_DB) as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS groq_usage (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                model TEXT NOT NULL,
+                prompt_tokens INTEGER NOT NULL,
+                completion_tokens INTEGER NOT NULL,
+                total_tokens INTEGER NOT NULL,
+                recorded_at TEXT DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        conn.execute(
+            """
+            INSERT INTO groq_usage
+            (model, prompt_tokens, completion_tokens, total_tokens)
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                GROQ_MODEL,
+                prompt_tokens,
+                completion_tokens,
+                prompt_tokens + completion_tokens,
+            ),
+        )
+
+
 def classify_intent(message):
-    """
-    Classify an unclear customer message.
-    Never executes an action. Falls back safely on any error.
-    """
+    """Classify an unclear customer message. Falls back safely on errors."""
     api_key = os.getenv("GROQ_API_KEY")
 
     if not api_key or not message:
@@ -69,10 +102,7 @@ def classify_intent(message):
                     "Never classify a message as opt_out."
                 ),
             },
-            {
-                "role": "user",
-                "content": safe_message,
-            },
+            {"role": "user", "content": safe_message},
         ],
         "response_format": {"type": "json_object"},
         "temperature": 0,
@@ -91,9 +121,11 @@ def classify_intent(message):
         )
         response.raise_for_status()
 
-        content = response.json()["choices"][0]["message"]["content"]
-        result = json.loads(content)
+        data = response.json()
+        record_usage(data.get("usage"))
 
+        content = data["choices"][0]["message"]["content"]
+        result = json.loads(content)
         action = result.get("action")
 
         if action in ALLOWED_ACTIONS:
@@ -105,6 +137,7 @@ def classify_intent(message):
         KeyError,
         TypeError,
         IndexError,
+        sqlite3.Error,
     ):
         pass
 

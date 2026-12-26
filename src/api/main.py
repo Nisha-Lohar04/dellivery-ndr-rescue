@@ -140,7 +140,7 @@ def health_check():
 def evaluation_status():
     return {"enabled": EVAL_ENABLED}
 
-async def send_reminder_if_no_reply(conversation_id, awb, language):
+async def send_reminder_if_no_reply(conversation_id, awb, language, phone=None, voice_call_consent=False):
     delay = int(os.getenv("NDR_REMINDER_DELAY_SECONDS", "60"))
 
     await asyncio.sleep(delay)
@@ -186,6 +186,26 @@ async def send_reminder_if_no_reply(conversation_id, awb, language):
         and conversation["status"] == "active"
         and not conversation["customer_turns"]
     ):
+        # Attempt one optional voice call after the chat reminder.
+        if (
+            voice_call_consent is True
+            and phone
+            and os.getenv("TWILIO_ENABLED", "false").lower() == "true"
+            and reminder_store.record_voice_call_attempted(conversation_id)
+        ):
+            from src.services.voice_service import place_delivery_voice_call
+
+            result = place_delivery_voice_call(phone, language)
+
+            if result.get("status") == "submitted":
+                conversation_store.record_event(
+                    conversation_id, awb, "voice_call_submitted"
+                )
+            else:
+                conversation_store.record_event(
+                    conversation_id, awb, "voice_call_failed"
+                )
+
         conversation_store.set_status(
             conversation_id, "human_takeover"
         )
@@ -285,7 +305,9 @@ def start_conversation(
             send_reminder_if_no_reply,
             conversation_id,
             conversation["awb"],
-            conversation["language"]
+            conversation["language"],
+            (ndr.get("customer") or {}).get("phone"),
+            (ndr.get("customer") or {}).get("voice_call_consent") is True
         )
         return {
             "conversation_id": conversation_id,

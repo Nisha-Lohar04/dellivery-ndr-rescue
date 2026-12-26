@@ -1,4 +1,3 @@
-
 import hashlib
 import sqlite3
 from pathlib import Path
@@ -23,6 +22,15 @@ class ReminderStore:
                         CHECK (reminder_count IN (0, 1))
                 )
             """)
+
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS voice_call_tracking (
+                    conversation_key TEXT PRIMARY KEY,
+                    attempted INTEGER NOT NULL DEFAULT 0
+                        CHECK (attempted IN (0, 1))
+                )
+            """)
+            connection.commit()
 
     def _hash_conversation_id(self, conversation_id):
         if not isinstance(conversation_id, str) or not conversation_id.strip():
@@ -71,7 +79,24 @@ class ReminderStore:
                 """,
                 (key,)
             )
-            
+
             connection.commit()
             return cursor.rowcount == 1
 
+    def record_voice_call_attempted(self, conversation_id):
+        key = self._hash_conversation_id(conversation_id)
+
+        with closing(self._connect()) as connection:
+            connection.execute("BEGIN IMMEDIATE")
+
+            cursor = connection.execute(
+                """
+                INSERT OR IGNORE INTO voice_call_tracking
+                (conversation_key, attempted)
+                VALUES (?, 1)
+                """,
+                (key,)
+            )
+
+            connection.commit()
+            return cursor.rowcount == 1
