@@ -11,6 +11,10 @@ from src.services.prepaid_service import convert_to_prepaid
 from src.services.rto_service import execute_rto
 from src.services.reminder_service import decide_reminder_action
 from src.services.reminder_store import ReminderStore
+from src.config.brand_config import (
+    get_brand_config,
+    EXECUTABLE_ACTIONS,
+)
 
 
 def process_ndr(
@@ -26,6 +30,7 @@ def process_ndr(
     reminder_count=0,
     conversation_id=None,
     reminder_store=None,
+    brand_config=None,
 ):
     # 1. Identify action
     decision = decide_action(customer_turns, reason_code)
@@ -70,6 +75,20 @@ def process_ndr(
             "status": "blocked_opt_out"
         }
 
+    # 3. Apply brand-level action restrictions.
+    brand = get_brand_config(brand_config)
+
+    if (
+        action in EXECUTABLE_ACTIONS
+        and action not in brand["allowed_actions"]
+    ):
+        return {
+            "action": action,
+            "details": details or {},
+            "missing_fields": [],
+            "status": "brand_action_disabled",
+        }
+    
     if details is None:
         details = {}
 
