@@ -14,6 +14,7 @@ from src.config.brand_config import (
     get_brand_config,
     EXECUTABLE_ACTIONS,
 )
+from src.services.groq_classifier import classify_intent
 
 
 app = FastAPI(
@@ -520,6 +521,10 @@ def receive_customer_message(
             conversation["reason_code"]
         )["action"]
 
+        # Ask Groq only when the existing rules cannot classify the message.
+        if detected == "needs_classification":
+            detected = classify_intent(latest_message)
+
         # Check whether this brand allows the detected action.
         action_enabled = (
             detected not in EXECUTABLE_ACTIONS
@@ -640,7 +645,8 @@ def receive_customer_message(
             idempotency_key=f"ndr-rescue:{conversation_id}:{detected}",
             customer_consented=is_affirmative(latest_message),
             customer_refused=customer_refused,
-            brand_config=brand_config
+            brand_config=brand_config,
+            classified_action=detected,
         )
 
         action = result["action"]

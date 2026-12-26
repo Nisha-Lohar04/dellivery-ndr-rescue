@@ -31,10 +31,23 @@ def process_ndr(
     conversation_id=None,
     reminder_store=None,
     brand_config=None,
+    classified_action=None,
 ):
     # 1. Identify action
     decision = decide_action(customer_turns, reason_code)
     action = decision["action"]
+
+    # Use the LLM result only when rules cannot classify the message.
+    if action == "needs_classification" and classified_action in {
+        "reattempt",
+        "address_update",
+        "prepaid",
+        "rto",
+        "no_promise",
+        "redirect",
+        "close_politely",
+    }:
+        action = classified_action
 
     if action == "no_reply":
         current_reminder_count = reminder_count
