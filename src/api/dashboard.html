@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dellivery | NDR Rescue Operations</title>
+<style>
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #202b3c;
+}
+header {
+    background: #17243a;
+    color: white;
+    padding: 20px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+header h2 { margin: 0; }
+header span { color: #b8c5d8; font-size: 13px; }
+main { padding: 24px; max-width: 1400px; margin: auto; }
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+}
+.card, .panel {
+    background: white;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 2px 8px #17243a0c;
+}
+.metric-label { color: #718096; font-size: 13px; }
+.metric-value { font-size: 29px; font-weight: bold; margin-top: 9px; }
+.workspace {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 18px;
+}
+.panel h3 { margin-top: 0; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 15px; }
+select, button {
+    padding: 9px 12px;
+    border: 1px solid #d6dce5;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+}
+button.primary {
+    background: #2459d3;
+    color: white;
+    border: 0;
+}
+.conversation {
+    border: 1px solid #e4e8ef;
+    padding: 13px;
+    border-radius: 7px;
+    margin-bottom: 9px;
+    cursor: pointer;
+}
+.conversation:hover, .conversation.selected {
+    border-color: #2459d3;
+    background: #f2f6ff;
+}
+.muted { color: #778397; font-size: 12px; }
+.status {
+    display: inline-block;
+    border-radius: 12px;
+    padding: 4px 8px;
+    font-size: 11px;
+    background: #edf1f7;
+    margin-top: 7px;
+}
+.status.active { background: #fff3d6; }
+.status.closed { background: #e1f7e9; }
+.status.human_takeover { background: #ffe8e8; }
+#messages, #timeline { margin-top: 18px; }
+.message, .event {
+    border-left: 3px solid #b8c8e8;
+    padding: 10px 13px;
+    margin: 9px 0;
+    background: #f7f9fc;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+}
+.event { border-left-color: #55a68a; }
+.empty { color: #8792a3; padding: 24px 0; text-align: center; }
+.section-title { margin-top: 24px; }
+#notice { color: #b45309; font-size: 13px; margin: 10px 0; }
+@media(max-width: 850px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .workspace { grid-template-columns: 1fr; }
+}
+@media(max-width: 480px) {
+    main { padding: 12px; }
+    .metrics { gap: 8px; }
+    .metric-value { font-size: 23px; }
+}
+</style>
+</head>
+<body>
+<header>
+    <h2>Dellivery NDR Rescue</h2>
+    <span>Operations Console · <span id="lastUpdated">Loading...</span></span>
+</header>
+
+<main>
+    <section class="metrics">
+        <div class="card">
+            <div class="metric-label">Contacted</div>
+            <div class="metric-value" id="contacted">—</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Resolved</div>
+            <div class="metric-value" id="resolved">—</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Rescued shipments</div>
+            <div class="metric-value" id="rescued">—</div>
+        </div>
+        <div class="card">
+            <div class="metric-label">Rescue rate</div>
+            <div class="metric-value" id="rescueRate">—</div>
+        </div>
+    </section>
+
+    <section class="workspace">
+        <div class="panel">
+            <h3>Conversations</h3>
+            <div class="toolbar">
+                <select id="statusFilter" onchange="loadConversations()">
+                    <option value="">All statuses</option>
+                    <option value="active">Active</option>
+                    <option value="closed">Closed</option>
+                    <option value="human_takeover">Human takeover</option>
+                    <option value="opted_out">Opted out</option>
+                </select>
+                <button onclick="refreshAll()">Refresh</button>
+            </div>
+            <div id="conversationList">
+                <div class="empty">Loading conversations...</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Conversation details</h3>
+            <div id="details">
+                <div class="empty">Select a conversation to view details.</div>
+            </div>
+            <div id="messages"></div>
+            <div id="takeoverArea"></div>
+            <h3 class="section-title">Shipment event timeline</h3>
+            <div id="timeline">
+                <div class="empty">Select a conversation to view its timeline.</div>
+            </div>
+        </div>
+    </section>
+    <div id="notice"></div>
+</main>
+
+<script>
+let selectedId = null;
+let conversations = [];
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+async function api(path, options = {}) {
+    const response = await fetch(path, options);
+    if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.detail || `Request failed (${response.status})`);
+    }
+    return response.json();
+}
+
+async function loadMetrics() {
+    const data = await api("/api/ops/metrics");
+    document.getElementById("contacted").textContent = data.contacted;
+    document.getElementById("resolved").textContent = data.resolved;
+    document.getElementById("rescued").textContent = data.rescued;
+    document.getElementById("rescueRate").textContent =
+        data.rescue_rate + "%";
+}
+
+async function loadConversations() {
+    const status = document.getElementById("statusFilter").value;
+    const path = "/api/ops/conversations" +
+        (status ? "?status=" + encodeURIComponent(status) : "");
+
+    conversations = await api(path);
+    const container = document.getElementById("conversationList");
+
+    if (!conversations.length) {
+        container.innerHTML = '<div class="empty">No conversations found.</div>';
+        return;
+    }
+
+    container.innerHTML = conversations.map(item => `
+        <div class="conversation ${selectedId === item.conversation_id ? "selected" : ""}"
+             onclick="selectConversation('${escapeHTML(item.conversation_id)}')">
+            <strong>${escapeHTML(item.awb)}</strong>
+            <div class="muted">${escapeHTML(item.reason_code)}</div>
+            <div class="muted">Conversation: ${escapeHTML(item.conversation_id.slice(0, 8))}</div>
+            <span class="status ${escapeHTML(item.status)}">
+                ${escapeHTML(item.status.replace("_", " "))}
+            </span>
+        </div>
+    `).join("");
+}
+
+async function selectConversation(id) {
+    selectedId = id;
+    await loadConversations();
+
+    try {
+        const data = await api(
+            "/api/ops/conversations/" + encodeURIComponent(id)
+        );
+        const item = data.conversation;
+
+        document.getElementById("details").innerHTML = `
+            <p><strong>AWB:</strong> ${escapeHTML(item.awb)}</p>
+            <p><strong>Reason:</strong> ${escapeHTML(item.reason_code)}</p>
+            <p><strong>Language:</strong> ${escapeHTML(item.language)}</p>
+            <p><strong>Status:</strong> ${escapeHTML(item.status)}</p>
+        `;
+
+        document.getElementById("messages").innerHTML =
+            "<h3>Customer conversation</h3>" +
+            (item.customer_turns || []).map(message =>
+                `<div class="message">${escapeHTML(message)}</div>`
+            ).join("");
+
+        const canTakeOver =
+            item.status === "active" || item.status === "human_takeover";
+
+        document.getElementById("takeoverArea").innerHTML =
+            canTakeOver
+            ? `<button class="primary" onclick="takeover('${escapeHTML(id)}')">
+                Assign to human operator
+               </button>`
+            : "";
+
+        document.getElementById("timeline").innerHTML =
+            data.timeline.length
+            ? data.timeline.map(event => `
+                <div class="event">
+                    <strong>${escapeHTML(event.event_type)}</strong>
+                    <div>${escapeHTML(event.message)}</div>
+                    <div class="muted">${escapeHTML(event.created_at)}</div>
+                </div>
+            `).join("")
+            : '<div class="empty">No events recorded.</div>';
+
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+async function takeover(id) {
+    if (!confirm("Assign this conversation to a human operator?")) return;
+
+    try {
+        await api(
+            "/api/ops/conversations/" + encodeURIComponent(id) + "/takeover",
+            { method: "POST" }
+        );
+        await refreshAll();
+        await selectConversation(id);
+        showError("Conversation assigned for human takeover.");
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+function showError(message) {
+    document.getElementById("notice").textContent = message;
+}
+
+async function refreshAll() {
+    try {
+        await Promise.all([loadMetrics(), loadConversations()]);
+        document.getElementById("lastUpdated").textContent =
+            "Updated " + new Date().toLocaleTimeString();
+        if (selectedId) {
+            await selectConversation(selectedId);
+        }
+        showError("");
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+refreshAll();
+setInterval(refreshAll, 15000);
+</script>
+</body>
+</html>

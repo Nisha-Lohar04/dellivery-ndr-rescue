@@ -4,11 +4,14 @@ import os
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from datetime import date, timedelta
+from pathlib import Path
+from fastapi.responses import HTMLResponse
 
 from src.services.tms_client import TMSClient
 from src.services.conversation_store import ConversationStore
 from src.services.ndr_workflow import process_ndr
 from src.services.reminder_store import ReminderStore
+from src.agents.rule_engine import decide_action
 
 
 app = FastAPI(
@@ -220,7 +223,59 @@ def extract_reattempt_details(message, existing_details=None):
     elif "evening" in message:
         details["slot"] = "evening"
 
+    # Hindi / Hinglish / Tamil day and slot hints (keep existing values if absent).
+    if any(term in message for term in ("कल", "kal", "நாளை")):
+        details["day_offset"] = 1
+    if any(term in message for term in ("परसों", "parso", "நாளை மறுநாள்")):
+        details["day_offset"] = 2
+    if any(term in message for term in ("आज", "aaj", "இன்று")):
+        details["day_offset"] = 0
+    if any(term in message for term in ("सुबह", "subah", "காலை")):
+        details["slot"] = "morning"
+    elif any(term in message for term in ("दोपहर", "dopahar", "மதியம்")):
+        details["slot"] = "afternoon"
+    elif any(term in message for term in ("शाम", "shaam", "மாலை")):
+        details["slot"] = "evening"
     return details
+
+
+def is_affirmative(message):
+    value = message.strip().lower()
+    return value in {
+        "yes", "yes please", "confirm", "confirmed", "correct", "okay", "ok",
+        "haan", "han", "ji haan", "हाँ", "हां", "ठीक है", "सही है",
+        "ஆம்", "சரி", "ஆமாம்"
+    }
+
+
+def localized_reply(language, kind):
+    replies = {
+        "en": {
+            "confirm_reattempt": "Please confirm: should we schedule delivery for the selected day and time? Reply YES to confirm.",
+            "need_reattempt": "Please share your preferred day (today, tomorrow or day after tomorrow) and time slot (morning, afternoon or evening).",
+            "scheduled": "Your delivery reattempt has been scheduled. Thank you.",
+            "confirm_rto": "You requested to cancel this delivery. Please confirm: do you want us to return the order? Reply YES to confirm.",
+        },
+        "hi": {
+            "confirm_reattempt": "कृपया पुष्टि करें: क्या हम चुने हुए दिन और समय पर दोबारा डिलीवरी तय करें? पुष्टि के लिए हाँ लिखें।",
+            "need_reattempt": "कृपया पसंदीदा दिन और समय बताएं: सुबह, दोपहर या शाम।",
+            "scheduled": "आपकी दोबारा डिलीवरी तय कर दी गई है। धन्यवाद।",
+            "confirm_rto": "आपने डिलीवरी रद्द करने का अनुरोध किया है। क्या आप पुष्टि करते हैं कि ऑर्डर वापस भेज दिया जाए? पुष्टि के लिए हाँ लिखें।",
+        },
+        "hinglish": {
+            "confirm_reattempt": "Confirm karein: kya hum selected day aur time par delivery schedule karein? Confirm karne ke liye YES likhein.",
+            "need_reattempt": "Please preferred day aur time slot batayein: morning, afternoon ya evening.",
+            "scheduled": "Aapki delivery reattempt schedule ho gayi hai. Dhanyavaad.",
+            "confirm_rto": "Aapne delivery cancel karne ko kaha hai. Kya order return karne ki confirmation dete hain? YES likhein.",
+        },
+        "ta": {
+            "confirm_reattempt": "உறுதிப்படுத்தவும்: தேர்ந்தெடுத்த நாள் மற்றும் நேரத்தில் மீண்டும் டெலிவரி செய்யலாமா? ஆம் என்று பதிலளிக்கவும்.",
+            "need_reattempt": "உங்களுக்கு ஏற்ற நாள் மற்றும் நேரத்தைத் தெரிவிக்கவும்: காலை, மதியம் அல்லது மாலை.",
+            "scheduled": "உங்கள் மறுடெலிவரி திட்டமிடப்பட்டது. நன்றி.",
+            "confirm_rto": "டெலிவரியை ரத்து செய்யக் கேட்டுள்ளீர்கள். ஆர்டரைத் திருப்பி அனுப்ப உறுதிப்படுத்துகிறீர்களா? ஆம் என்று பதிலளிக்கவும்.",
+        },
+    }
+    return replies.get(language, replies["en"])[kind]
 
 
 @app.post("/api/eval/conversations/{conversation_id}/messages")
@@ -267,6 +322,53 @@ def receive_customer_message(
         )
 
 
+        # Require an explicit YES before any reattempt is written to the TMS.
+        detected = decide_action(conversation["customer_turns"], conversation["reason_code"])["action"]
+                # Require explicit confirmation before RTO.
+        if detected == "rto":
+            if not details.get("rto_confirmation_pending"):
+                details["rto_confirmation_pending"] = True
+                conversation_store.update_details(conversation_id, details)
+                reply = localized_reply(
+                    conversation["language"], "confirm_rto"
+                )
+                conversation_store.add_assistant_message(
+                    conversation_id, reply
+                )
+                return {"messages": [{"text": reply}]}
+
+            if not is_affirmative(latest_message):
+                reply = localized_reply(
+                    conversation["language"], "confirm_rto"
+                )
+                conversation_store.add_assistant_message(
+                    conversation_id, reply
+                )
+                return {"messages": [{"text": reply}]}
+
+            customer_refused = (
+            detected == "rto"
+            and bool(details.get("rto_confirmation_pending"))
+            and is_affirmative(latest_message)
+        )
+
+        if customer_refused:
+            details["rto_confirmation_pending"] = False
+            conversation_store.update_details(conversation_id, details)
+
+        if detected == "reattempt":
+            if details.get("day_offset") is None or not details.get("slot"):
+                reply = localized_reply(conversation["language"], "need_reattempt")
+                conversation_store.add_assistant_message(conversation_id, reply)
+                return {"messages": [{"text": reply}]}
+            if not details.get("reattempt_confirmation_pending") or not is_affirmative(latest_message):
+                details["reattempt_confirmation_pending"] = True
+                conversation_store.update_details(conversation_id, details)
+                reply = localized_reply(conversation["language"], "confirm_reattempt")
+                conversation_store.add_assistant_message(conversation_id, reply)
+                return {"messages": [{"text": reply}]}
+            details["reattempt_confirmation_pending"] = False
+
         # Retrieve the authenticated TMS client for this conversation
         client = conversation_clients.get(conversation_id)
 
@@ -285,11 +387,17 @@ def receive_customer_message(
             reminder_store=ReminderStore(),
             tms_client=client,
             awb=conversation["awb"],
-            idempotency_key=f"ndr-rescue:{conversation_id}:reattempt"
+            idempotency_key=f"ndr-rescue:{conversation_id}:{detected}",
+            customer_consented=is_affirmative(latest_message),
+            customer_refused=customer_refused
         )        
 
         action = result["action"]
         status = result["status"]
+        conversation_store.record_event(
+            conversation_id, conversation["awb"], "workflow_result",
+            metadata={"action": action, "status": status}
+        )
 
         # Generate a response based on the identified action
         if action == "opt_out":
@@ -308,15 +416,9 @@ def receive_customer_message(
 
         elif action == "reattempt":
             if status == "reattempt_submitted":
-                reply = (
-                    "Your delivery has been successfully rescheduled "
-                    "for your preferred day and time. Thank you!"
-                )
+                reply = localized_reply(conversation["language"], "scheduled")
             else:
-                reply = (
-                    "We can help arrange another delivery attempt. "
-                    "Please share your preferred delivery day and time slot."
-                )
+                reply = localized_reply(conversation["language"], "need_reattempt")
 
         elif action == "address_update":
             reply = (
@@ -354,13 +456,10 @@ def receive_customer_message(
                 "how you would like us to help with your delivery?"
             )
 
-        return {
-            "messages": [
-                {"text": reply}
-            ],
-            "action": action,
-            "status": status
-        }
+        conversation_store.add_assistant_message(conversation_id, reply)
+        if status == "human_handoff":
+            conversation_store.set_status(conversation_id, "human_takeover")
+        return {"messages": [{"text": reply}]}
 
     except HTTPException:
         raise
@@ -370,3 +469,63 @@ def receive_customer_message(
             status_code=502,
             detail=f"Unable to process customer message: {str(error)}"
         )
+
+
+@app.get("/api/ops/conversations")
+def ops_list_conversations(status: str = None):
+    allowed = {"active", "closed", "human_takeover", "opted_out"}
+
+    if status and status not in allowed:
+        raise HTTPException(status_code=400, detail="Invalid status")
+
+    conversations = conversation_store.list_conversations(status)
+
+    return [
+        {
+            "conversation_id": item["conversation_id"],
+            "awb": item["awb"],
+            "reason_code": item["reason_code"],
+            "language": item["language"],
+            "status": item["status"],
+            "customer_turns": item["customer_turns"],
+        }
+        for item in conversations
+    ]
+
+
+@app.get("/api/ops/conversations/{conversation_id}")
+def ops_get_conversation(conversation_id: str):
+    conversation = conversation_store.get(conversation_id)
+
+    if not conversation:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    return {
+        "conversation": conversation,
+        "timeline": conversation_store.get_timeline(
+            conversation["awb"], conversation_id
+        )
+    }
+
+
+@app.get("/api/ops/metrics")
+def ops_metrics():
+    return conversation_store.get_metrics()
+
+
+@app.post("/api/ops/conversations/{conversation_id}/takeover")
+def ops_takeover(conversation_id: str):
+    success = conversation_store.set_status(
+        conversation_id, "human_takeover"
+    )
+
+    if not success:
+        raise HTTPException(status_code=404, detail="Not found")
+
+    return {"status": "human_takeover"}
+
+@app.get("/ops", response_class=HTMLResponse)
+def operations_dashboard():
+    dashboard_path = Path(__file__).with_name("dashboard.html")
+    return dashboard_path.read_text(encoding="utf-8")
+
