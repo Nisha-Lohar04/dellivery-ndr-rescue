@@ -5,6 +5,8 @@ import re
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
+import asyncio
+from fastapi import BackgroundTasks
 
 from src.services.tms_client import TMSClient
 from src.services.conversation_store import ConversationStore
@@ -138,9 +140,67 @@ def health_check():
 def evaluation_status():
     return {"enabled": EVAL_ENABLED}
 
+async def send_reminder_if_no_reply(conversation_id, awb, language):
+    delay = int(os.getenv("NDR_REMINDER_DELAY_SECONDS", "60"))
+
+    await asyncio.sleep(delay)
+
+    conversation = conversation_store.get(conversation_id)
+
+    if not conversation or conversation["status"] != "active":
+        return
+
+    if conversation["customer_turns"]:
+        return
+
+    reminder_store = ReminderStore()
+
+    if not reminder_store.record_reminder_sent(conversation_id):
+        return
+
+    messages = {
+        "en": "We couldn't reach you for your delivery. Would you like to arrange another delivery attempt?",
+        "hinglish": "Hum aapse delivery ke liye connect nahi kar paaye. Kya aap dobara delivery arrange karna chahenge?",
+        "hi": "हम आपसे डिलीवरी के लिए संपर्क नहीं कर पाए। क्या हम दोबारा डिलीवरी की व्यवस्था करें?",
+        "ta": "உங்கள் விநியோகத்திற்காக உங்களைத் தொடர்புகொள்ள முடியவில்லை. மீண்டும் டெலிவரி செய்யலாமா?"
+    }
+
+    reply = messages.get(language, messages["en"])
+
+    conversation_store.add_assistant_message(
+        conversation_id, reply
+    )
+
+    conversation_store.record_event(
+        conversation_id,
+        awb,
+        "reminder_sent"
+    )
+
+    await asyncio.sleep(delay)
+
+    conversation = conversation_store.get(conversation_id)
+
+    if (
+        conversation
+        and conversation["status"] == "active"
+        and not conversation["customer_turns"]
+    ):
+        conversation_store.set_status(
+            conversation_id, "human_takeover"
+        )
+
+        conversation_store.record_event(
+            conversation_id,
+            awb,
+            "human_handoff"
+        )
 
 @app.post("/api/eval/conversations")
-def start_conversation(request: StartConversationRequest):
+def start_conversation(
+    request: StartConversationRequest,
+    background_tasks: BackgroundTasks
+):
     require_eval_enabled()
 
     try:
@@ -221,6 +281,12 @@ def start_conversation(request: StartConversationRequest):
             brand_config
         )
 
+        background_tasks.add_task(
+            send_reminder_if_no_reply,
+            conversation_id,
+            conversation["awb"],
+            conversation["language"]
+        )
         return {
             "conversation_id": conversation_id,
             "messages": [
@@ -924,6 +990,10 @@ def receive_customer_message(
         if status == "human_handoff":
             conversation_store.set_status(
                 conversation_id, "human_takeover"
+            )
+        elif action == "reattempt" and status == "reattempt_submitted":
+            conversation_store.set_status(
+                conversation_id, "closed"
             )
 
         return {"messages": [{"text": reply}]}

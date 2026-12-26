@@ -214,7 +214,6 @@ class ConversationStore:
         return conversations
 
 
-
     def get_metrics(self):
         conversations = self.list_conversations()
         unique_awbs = {item["awb"] for item in conversations}
@@ -223,15 +222,20 @@ class ConversationStore:
 
         for item in conversations:
             awb = item["awb"]
+            events = self.get_timeline(awb)
 
             if item["status"] == "closed":
                 resolved_awbs.add(awb)
 
-            events = self.get_timeline(awb)
-
             if any(
                 event["event_type"] == "workflow_result"
-                and event["metadata"].get("status") == "success"
+                and (
+                    event["metadata"].get("status") == "success"
+                    or (
+                        event["metadata"].get("action") == "reattempt"
+                        and event["metadata"].get("status") == "reattempt_submitted"
+                    )
+                )
                 for event in events
             ):
                 rescued_awbs.add(awb)
