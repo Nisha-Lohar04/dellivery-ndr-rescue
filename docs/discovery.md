@@ -34,7 +34,7 @@ The proposed system automates appropriate customer conversations and permitted r
 ### In scope
 
 - Read NDR events and shipment information from the TMS.
-- Handle customer conversations through WhatsApp Business Platform.
+- Handle customer conversations through a WhatsApp-style web chat built for the project.
 - Support English, Hindi, Hinglish and Tamil.
 - Identify the failure reason and select an appropriate resolution.
 - Schedule a reattempt with a valid date and delivery slot.
