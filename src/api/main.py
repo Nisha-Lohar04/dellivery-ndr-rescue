@@ -1028,7 +1028,7 @@ def receive_customer_message(
 
         # Generate a response based on the identified action.
         if action == "opt_out":
-            conversation_store.close(conversation_id)
+            conversation_store.set_status(conversation_id, "opted_out")
 
             reply = (
                 "Understood. We will stop sending you delivery-related "

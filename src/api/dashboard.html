@@ -139,6 +139,10 @@ button.primary {
             <div class="metric-label">Rescue rate</div>
             <div class="metric-value" id="rescueRate">—</div>
         </div>
+        <div class="card">
+            <div class="metric-label">Avg. time to resolve</div>
+            <div class="metric-value" id="avgResolutionTime">—</div>
+        </div>
     </section>
 
     <section class="workspace">
@@ -200,11 +204,18 @@ async function api(path, options = {}) {
 
 async function loadMetrics() {
     const data = await api("/api/ops/metrics");
+
     document.getElementById("contacted").textContent = data.contacted;
     document.getElementById("resolved").textContent = data.resolved;
     document.getElementById("rescued").textContent = data.rescued;
     document.getElementById("rescueRate").textContent =
         data.rescue_rate + "%";
+
+    const seconds = data.average_time_to_resolve_seconds || 0;
+    const minutes = Math.round(seconds / 60);
+
+    document.getElementById("avgResolutionTime").textContent =
+        minutes + " min";
 }
 
 async function loadConversations() {
