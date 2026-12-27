@@ -25,6 +25,103 @@ app = FastAPI(
     version="1.0.0"
 )
 
+
+@app.get("/", response_class=HTMLResponse)
+def home():
+    return HTMLResponse("""
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Dellivery NDR Rescue</title>
+        <style>
+            * { box-sizing: border-box; }
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+                background: #f4f7fb;
+                color: #172033;
+            }
+            .container {
+                max-width: 850px;
+                margin: 80px auto;
+                padding: 24px;
+            }
+            .card {
+                background: white;
+                padding: 48px;
+                border-radius: 18px;
+                box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+            }
+            .tag {
+                color: #087f5b;
+                font-weight: bold;
+                font-size: 14px;
+            }
+            h1 {
+                font-size: 38px;
+                margin-bottom: 12px;
+            }
+            p {
+                line-height: 1.7;
+                color: #596579;
+            }
+            .links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                margin-top: 28px;
+            }
+            a {
+                text-decoration: none;
+                padding: 12px 18px;
+                border-radius: 8px;
+                background: #edf2ff;
+                color: #2546a8;
+                font-weight: bold;
+            }
+            a.primary {
+                background: #2546a8;
+                color: white;
+            }
+            footer {
+                margin-top: 28px;
+                color: #8791a3;
+                font-size: 13px;
+            }
+        </style>
+    </head>
+    <body>
+        <main class="container">
+            <section class="card">
+                <div class="tag">● SERVICE ONLINE</div>
+                <h1>Dellivery NDR Rescue</h1>
+                <p>
+                    An AI-assisted delivery recovery platform that helps
+                    businesses reduce failed deliveries through multilingual
+                    customer conversations and automated TMS workflows.
+                </p>
+                <p>
+                    Supporting English, Hindi, Hinglish and Tamil.
+                </p>
+                <div class="links">
+                    <a class="primary" href="/docs">Explore API</a>
+                    <a href="/health">Health Status</a>
+                    <a href="/ops">Operations Dashboard</a>
+                    <a href="/chat">Customer Chat</a>
+                </div>
+                <footer>
+                    Dellivery NDR Rescue · API Version 1.0.0
+                </footer>
+            </section>
+        </main>
+    </body>
+    </html>
+    """)
+
+
+
 EVAL_ENABLED = os.getenv(
     "EVAL_API_ENABLED", "false"
 ).lower() == "true"
