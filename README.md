@@ -1,373 +1,372 @@
-# \# Dellivery NDR Rescue
+# Dellivery NDR Rescue
 
-#
-# AI-powered Non-Delivery Report (NDR) resolution system that helps reduce avoidable Return to Origin (RTO) shipments through multilingual customer conversations and automated TMS updates.
+**A multilingual, AI-assisted delivery recovery system that helps reduce avoidable Return to Origin (RTO) shipments.**
 
-#
-# \## Project overview
+[Live Application](https://dellivery-ndr-rescue-liln.onrender.com/) · [Operations Dashboard](https://dellivery-ndr-rescue-liln.onrender.com/ops) · [API Documentation](https://dellivery-ndr-rescue-liln.onrender.com/docs) · [GitHub Repository](https://github.com/Nisha-Lohar04/dellivery-ndr-rescue)
 
-#
-# When a delivery attempt fails, the system contacts the customer through a WhatsApp-style web chat, understands the issue, collects the required information and attempts an approved resolution through the Transport Management System (TMS).
+---
 
-#
-# It also provides an operations dashboard for monitoring conversations, reviewing shipment timelines and taking over unresolved cases.
+## 1. The Problem
 
-![Dellivery NDR Rescue - System Architecture](docs/architecture.png)
+When a delivery attempt fails, the shipment becomes a Non-Delivery Report (NDR).
 
-#
-# \## Key features
+Common reasons include:
+- The customer was unavailable.
+- The delivery address was incorrect or incomplete.
+- The customer requested delivery at another time.
+- The customer refused the shipment.
 
-#
-# \- Multilingual customer conversations: English, Hindi, Hinglish and Tamil.
+Dellivery serves approximately 2,000 D2C brands. According to the project brief, around 18% of cash-on-delivery orders fail on the first attempt, and each Return to Origin (RTO) costs a brand approximately ₹150–₹200.
 
-# \- Reason-specific NDR resolution.
+Operations teams currently contact customers manually to understand the problem and coordinate another delivery attempt.
+
+This process is time-consuming and can result in avoidable returns.
 
-# \- Delivery reattempt scheduling.
+## 2. The Solution
 
-# \- Address and landmark collection with pincode serviceability checks.
+Dellivery NDR Rescue automates appropriate parts of this recovery process through a multilingual customer conversation and a connection to the Transport Management System (TMS).
 
-# \- Customer confirmation before permitted actions.
+When a delivery fails, the system:
+
+1. Retrieves the shipment and NDR information from the TMS.
+2. Starts a customer conversation through a WhatsApp-style web chat.
+3. Understands the customer's response and identifies an appropriate recovery action.
+4. Collects the required information and customer confirmation.
+5. Validates the action against business rules and brand permissions.
+6. Attempts the corresponding TMS update.
+7. Records the outcome and events for operational visibility.
+
+In the current prototype, a conversation is initiated through the evaluator API using a shipment AWB and TMS credentials. This retrieves the corresponding NDR and starts the recovery workflow. Automatic production event ingestion through a TMS webhook or polling scheduler is outside the current implementation.
+
+An operations dashboard allows staff to monitor conversations, inspect shipment timelines and take over cases that need human attention.
+
+**Supported conversation languages:** English, Hindi, Hinglish and Tamil.
+
+## 3. Key Features
+
+### Customer conversation and recovery
+- Reason-specific NDR handling.
+- Multilingual customer communication.
+- Delivery reattempt scheduling with date and time-slot collection.
+- Corrected address and landmark collection.
+- Pincode validation and serviceability checks.
+- Prepaid conversion where permitted and explicitly confirmed.
+- Customer refusal and polite conversation closure.
+- One reminder for eligible conversations with no customer response.
+
+### TMS integration
+- Shipment and NDR retrieval.
+- Retry and exponential backoff for transient failures.
+- Rate limiting and paginated retrieval.
+- Idempotency protection for write operations.
+- Shipment-level event tracking.
+
+### Operations dashboard
+- Conversation listing and status filters.
+- Individual conversation details.
+- Shipment event timeline.
+- Human takeover.
+- Contacted, resolved, rescued and rescue-rate metrics.
+- Average time to resolve.
+
+### Safety and configuration
+- PII masking before LLM prompts and in stored conversation logs.
+- Brand-level tone, language and action restrictions.
+- Customer STOP opt-out handling.
+- No unsupported refund or discount promises.
+- Customer confirmation before sensitive recovery actions.
+
+### Additional capabilities
+- Optional Groq-based intent classification.
+- Optional outbound voice workflow with consent checks; disabled by default and not verified through a live call.
+- Evaluation harness for the supplied 300-conversation dataset.
+
+## 4. System Architecture
+
+The following diagram illustrates how a failed delivery moves through
+the NDR Rescue system, from the initial TMS event to customer resolution
+and operational tracking.
+
+![Dellivery NDR Rescue System Architecture](docs/architecture.png)
+
+### End-to-end flow
+
+1. The TMS provides an NDR event and shipment information.
+2. FastAPI receives the request and starts the workflow.
+3. The conversation workflow initiates customer communication.
+4. Intent processing identifies the customer's response.
+5. Rule and action validation checks permitted actions.
+6. The customer interacts through the web chat.
+7. The system collects the customer's response and confirmation.
+8. Required information and consent are validated.
+9. The appropriate outcome is written back to the TMS.
+10. Conversation events and shipment outcomes are stored.
+11. The operations dashboard displays progress, metrics and timelines.
+
+Customer messages return to the backend through the chat interface. The workflow processes each response, validates the proposed action and performs a TMS write-back when the required information and confirmation are available.
+
+## 5. Technology Stack
+
+| Component | Technology |
+|---|---|
+| Backend | Python, FastAPI |
+| API server | Uvicorn |
+| Data persistence | SQLite |
+| HTTP integration | Requests |
+| Intent and action handling | Rule-based engine |
+| Optional LLM classification | Groq |
+| Customer interface | HTML, CSS, JavaScript |
+| Operations dashboard | HTML, CSS, JavaScript |
+| Automated testing | Pytest |
+| External integration | Dellivery mock TMS API |
+| Optional voice integration | Twilio workflow |
+
+## 6. Repository Structure
+
+```text
+dellivery-ndr-rescue/
+|
+|-- src/
+|   |-- agents/          # Intent and rule-based agent logic
+|   |-- api/             # FastAPI routes and web interfaces
+|   |-- config/          # Brand and application configuration
+|   |-- services/        # TMS, conversation and workflow services
+|   |-- utils/           # Utilities and focused tests
+|
+|-- tests/               # Automated project tests
+|
+|-- docs/
+|   |-- architecture.png
+|   |-- discovery.md
+|   |-- demo.md
+|
+|-- eval/
+|   |-- evaluate_dataset.py
+|   |-- results.json
+|
+|-- requirements.txt
+|-- .env.example
+|-- .gitignore
+|-- ARCHITECTURE.md
+|-- README.md
+```
 
-# \- Brand-level configuration and action restrictions.
+Local environment files, virtual environments and runtime data should not be committed.
+
+## 7. Getting Started
+
+### Prerequisites
+
+- Python 3.10 or a compatible newer version.
+- Git.
+- Access to the Dellivery mock TMS API for integration testing.
+
+### Step 1: Clone the repository
 
-# \- TMS integration with retries, backoff, pagination and idempotent write-backs.
+```powershell
+git clone https://github.com/Nisha-Lohar04/dellivery-ndr-rescue.git
+cd dellivery-ndr-rescue
+```
 
-# \- One reminder for customers who do not reply.
+### Step 2: Create a virtual environment
 
-# \- Human takeover for unresolved conversations.
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-# \- STOP opt-out and PII masking.
+### Step 3: Install dependencies
 
-# \- Operations dashboard with filters, metrics and shipment timelines.
+```powershell
+pip install -r requirements.txt
+```
 
-# \- Optional outbound voice-call workflow with consent checks.
+### Step 4: Configure environment variables
 
-# \- Evaluation harness for the supplied 300-conversation dataset.
+Create your local environment file:
 
-#
-# \## Architecture
+```powershell
+Copy-Item .env.example .env
+```
 
-#
-# ```text
+Open `.env` and configure the settings required for your chosen workflow.
 
-# TMS NDR Events
+At minimum, enable the evaluation API when using the evaluator endpoints:
 
-# &#x20;     |
+```env
+EVAL_API_ENABLED=true
+```
 
-# &#x20;     v
+The TMS base URL is configured in `.env.example`. A valid TMS API key is required for sandbox operations.
 
-# NDR API / Workflow
+Never commit `.env` or expose API credentials.
 
-# &#x20;     |
+### Step 5: Start the application
 
-# &#x20;     v
+```powershell
+uvicorn src.api.main:app --reload
+```
 
-# Conversation Agent
+The application is available at:
 
-# &#x20;     |
+| Interface | Local URL |
+|---|---|
+| Health check | http://127.0.0.1:8000/health |
+| API documentation | http://127.0.0.1:8000/docs |
+| Customer chat | http://127.0.0.1:8000/chat |
+| Operations dashboard | http://127.0.0.1:8000/ops |
+| Evaluation API status | http://127.0.0.1:8000/api/eval/status |
 
-# &#x20;     v
+## 8. Evaluator API
 
-# Customer Web Chat
+The evaluation endpoints allow automated tests to start a conversation for a shipment and submit customer messages.
 
-# &#x20;     |
+Enable the endpoints using:
 
-# &#x20;     v
+```env
+EVAL_API_ENABLED=true
+```
 
-# Action Validation
+### Start a conversation
 
-# &#x20;     |
+**Endpoint**
 
-# &#x20;     v
+```http
+POST /api/eval/conversations
+```
 
-# TMS Write-back
+**Request body**
 
-# &#x20;     |
+```json
+{
+  "awb": "SHIPMENT_AWB",
+  "tms_api_key": "YOUR_TMS_API_KEY"
+}
+```
 
-# &#x20;     v
+**Response structure**
 
-# Operations Dashboard
+```json
+{
+  "conversation_id": "conversation-id",
+  "messages": [
+    {
+      "text": "Opening customer message"
+    }
+  ]
+}
+```
 
-# ```
+### Send a customer message
 
-#
-# \## Technology stack
+**Endpoint**
 
-#
-# \- Python
+```http
+POST /api/eval/conversations/{conversation_id}/messages
+```
 
-# \- FastAPI
+**Request body**
 
-# \- Uvicorn
+```json
+{
+  "text": "Please arrange delivery tomorrow."
+}
+```
 
-# \- SQLite
+The response contains the agent's replies after processing the customer message and applicable workflow actions.
 
-# \- Requests
+The evaluator can then inspect the shipment in the TMS sandbox to verify the resulting state.
 
-# \- Rule-based intent and action engine
+**Important:** A conversational confirmation is not proof of a successful TMS update. Verify the actual shipment state.
 
-# \- Optional Groq-based intent classification
+## 9. Evaluation Results
 
-# \- HTML/CSS/JavaScript customer chat and operations interface
+The project includes an evaluation harness for the supplied 300-conversation dataset.
 
-#
-# \## Project structure
+Run:
 
-#
-# ```text
+```powershell
+python .\eval\evaluate_dataset.py
+```
 
-# dellivery-ndr-rescue/
+The evaluation reports:
+- Overall expected-action matches.
+- Results by language.
+- Results by expected action.
+- Failed cases.
 
-# ├── src/
+Detailed results are available in:
 
-# │   ├── api/
+```text
+eval/results.json
+```
 
-# │   ├── agents/
+**Recorded result: 300/300 expected actions matched on the supplied evaluation dataset.**
 
-# │   ├── services/
+This is a dataset-specific evaluation result. It does not establish 100% accuracy in real-world customer conversations.
 
-# │   └── config/
+The project also includes automated tests covering the core workflows.
 
-# ├── docs/
+Run:
 
-# │   ├── discovery.md
+```powershell
+python -m pytest -q
+```
 
-# │   └── demo.md
+Latest recorded test result:
 
-# ├── eval/
+```text
+92 passed, 48 subtests passed
+```
 
-# │   └── evaluate\_dataset.py
+LLM cost estimation: The operations metrics endpoint can report estimated LLM token cost and cost per rescued shipment when token usage is recorded and input/output token rates are configured. This is an LLM usage estimate, not the total operational cost of rescuing a shipment.
 
-# ├── data/
+## 10. Safety and Reliability
 
-# │   └── raw/
+Customer communication and shipment updates require careful handling.
 
-# ├── tests/
+The system includes the following safeguards:
 
-# ├── requirements.txt
+- **PII protection:** Common email addresses and Indian mobile numbers are masked in stored conversation messages. Additional identifiers, including AWB-like references and pincodes, are masked before messages are sent to the LLM classifier.
+- **Action validation:** Proposed actions are checked against permitted operations.
+- **Customer consent:** Confirmation is required for applicable recovery actions.
+- **Opt-out:** STOP requests change the conversation status to opted out.
+- **No false promises:** Refunds and discounts are not presented as available outcomes.
+- **TMS reliability:** Retries, backoff and idempotency protect integration operations.
+- **Address validation:** Pincode serviceability is checked before an address update.
+- **Human oversight:** Operators can take over conversations that need intervention.
 
-# └── README.md
+## 11. Configuration and Optional Integrations
 
-# ```
+See [.env.example](.env.example) for the available environment variables.
 
-#
-# \## Setup
+- **TMS:** Provides shipment and NDR information and receives recovery updates.
+- **Groq:** Optional intent-classification integration.
+- **Twilio:** Optional outbound voice workflow. It is disabled by default and has not been verified through a live outbound call.
 
-#
-# \### 1. Clone the repository
+External integrations should only be enabled when correctly configured and authorized.
 
-#
-# ```bash
+## 12. Known Limitations
 
-# git clone https://github.com/Nisha-Lohar04/dellivery-ndr-rescue.git
+This project is a prototype built against the supplied mock TMS environment.
 
-# cd dellivery-ndr-rescue
+- The customer interface is a WhatsApp-style web chat, not a production WhatsApp integration.
+- The TMS integration targets the provided sandbox API.
+- Live outbound voice calling has not been demonstrated.
+- The deployed free-tier service does not provide durable local SQLite storage across all restarts or redeployments.
+- Evaluation results reflect the supplied dataset and do not guarantee production performance.
+- A successful reattempt scheduling operation does not guarantee that the shipment will ultimately be delivered.
 
-# ```
+A production rollout would require durable managed storage, monitoring, operational access controls, integration hardening and a measured pilot.
 
-#
-# \### 2. Create and activate a virtual environment
+## 13. Further Documentation
 
-#
-# Windows PowerShell:
+- [Architecture](ARCHITECTURE.md) — system components, data flow and engineering decisions.
+- [Discovery Note](docs/discovery.md) — business context, users, workflow, scope, metrics and risks.
+- [Evaluator Demo Guide](docs/demo.md) — instructions for demonstrating the application and verifying outcomes.
 
-#
-# ```powershell
+---
 
-# python -m venv .venv
-
-# .venv\\Scripts\\Activate.ps1
-
-# ```
-
-#
-# \### 3. Install dependencies
-
-#
-# ```powershell
-
-# pip install -r requirements.txt
-
-# ```
-
-#
-# \### 4. Configure environment variables
-
-#
-# Create a local `.env` file. Configure the evaluator API:
-
-#
-# ```env
-
-# EVAL\_API\_ENABLED=true
-
-# ```
-
-#
-# Optional integrations and settings should be configured using the environment variables supported by the application.
-
-#
-# Never commit `.env` or expose API keys.
-
-#
-# \## Run the application
-
-#
-# ```powershell
-
-# uvicorn src.api.main:app --reload
-
-# ```
-
-#
-# Available interfaces:
-
-#
-# | Interface | URL |
-
-# |---|---|
-
-# | API health | http://127.0.0.1:8000/health |
-
-# | API documentation | http://127.0.0.1:8000/docs |
-
-# | Customer chat | http://127.0.0.1:8000/chat |
-
-# | Operations dashboard | http://127.0.0.1:8000/ops |
-
-# | Evaluation status | http://127.0.0.1:8000/api/eval/status |
-
-#
-# \## Evaluator API
-
-#
-# The evaluation API must be enabled using `EVAL\_API\_ENABLED=true`.
-
-#
-# \### Start a conversation
-
-#
-# `POST /api/eval/conversations`
-
-#
-# Request:
-
-#
-# ```json
-
-# {
-
-# &#x20; "awb": "SHIPMENT\_AWB",
-
-# &#x20; "tms\_api\_key": "YOUR\_TMS\_API\_KEY"
-
-# }
-
-# ```
-
-#
-# Response includes a `conversation\_id` and the opening customer message.
-
-#
-# \### Send a customer reply
-
-#
-# `POST /api/eval/conversations/{conversation\_id}/messages`
-
-#
-# Request:
-
-#
-# ```json
-
-# {
-
-# &#x20; "text": "Please arrange delivery tomorrow."
-
-# }
-
-# ```
-
-#
-# The response contains the agent's reply after processing the customer message and applicable workflow actions.
-
-#
-# The evaluator can verify the resulting shipment state in the TMS sandbox.
-
-#
-# \## Run the evaluation dataset
-
-#
-# ```powershell
-
-# python .\\eval\\evaluate\_dataset.py
-
-# ```
-
-#
-# The evaluation script compares predicted actions against the supplied dataset's expected actions and reports:
-
-#
-# \- Overall action accuracy.
-
-# \- Accuracy by language.
-
-# \- Accuracy by expected action.
-
-# \- Failed cases.
-
-#
-# Detailed results are written to `eval/results.json`.
-
-#
-# \*\*Recorded sample-dataset result:\*\* 300/300 correct action predictions (100%) on the supplied evaluation dataset. This is a dataset-specific result, not a guarantee of real-world performance.
-
-#
-# \## Testing
-
-#
-# Run the automated test suite:
-
-#
-# ```powershell
-
-# pytest -v
-
-# ```
-
-#
-# \## Documentation
-
-#
-# \- \[Discovery Note](docs/discovery.md): Business context, workflow, scope, success metrics and risks.
-
-# \- \[Demo Instructions](docs/demo.md): Step-by-step evaluator walkthrough.
-
-#
-# \## Safety and reliability
-
-#
-# \- Customer information is masked before LLM prompts and logs where applicable.
-
-# \- Brand permissions restrict executable actions.
-
-# \- Address updates require validation.
-
-# \- RTO actions require customer confirmation.
-
-# \- Duplicate TMS writes are protected through idempotency.
-
-# \- Customer opt-outs are respected.
-
-# \- Human takeover is available for unresolved cases.
-
-# \- The optional voice workflow requires explicit consent and is disabled by default.
-
-#
-# \## Project status
-
-#
-# Developed as part of the AccioJob India AI Open challenge.
-
-#
-# The project demonstrates an end-to-end NDR rescue workflow integrating customer communication, AI-assisted resolution, TMS operations and an operations dashboard.
+**Project:** Dellivery NDR Rescue
+**Program:** AccioJob India AI Open
+**Focus:** Forward Deployed Engineering · AI-assisted workflow automation · TMS integration
