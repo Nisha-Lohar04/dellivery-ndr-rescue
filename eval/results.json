@@ -1,0 +1,2402 @@
+[
+  {
+    "conversation_id": "CONV001",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV002",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV003",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV004",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "en",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV005",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV006",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV007",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV008",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV009",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV010",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV011",
+    "reason_code": "COD_NOT_READY",
+    "language": "hi",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV012",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV013",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV014",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV015",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV016",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV017",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV018",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV019",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV020",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV021",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV022",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "en",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV023",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV024",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "ta",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV025",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV026",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV027",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV028",
+    "reason_code": "COD_NOT_READY",
+    "language": "hi",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV029",
+    "reason_code": "COD_NOT_READY",
+    "language": "hi",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV030",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV031",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "ta",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV032",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV033",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV034",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV035",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV036",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV037",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV038",
+    "reason_code": "COD_NOT_READY",
+    "language": "ta",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV039",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV040",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV041",
+    "reason_code": "COD_NOT_READY",
+    "language": "ta",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV042",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV043",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV044",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV045",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hi",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV046",
+    "reason_code": "COD_NOT_READY",
+    "language": "hi",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV047",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV048",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV049",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV050",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV051",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV052",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV053",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV054",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV055",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV056",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV057",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "en",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV058",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV059",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV060",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "en",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV061",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV062",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV063",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "ta",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV064",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "ta",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV065",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV066",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV067",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV068",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV069",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV070",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV071",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV072",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV073",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV074",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV075",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV076",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV077",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV078",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "en",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV079",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "en",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV080",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV081",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV082",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV083",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV084",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV085",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV086",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV087",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV088",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "ta",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV089",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "ta",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV090",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV091",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV092",
+    "reason_code": "COD_NOT_READY",
+    "language": "hi",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV093",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV094",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV095",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV096",
+    "reason_code": "COD_NOT_READY",
+    "language": "hi",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV097",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV098",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV099",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV100",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV101",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV102",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV103",
+    "reason_code": "COD_NOT_READY",
+    "language": "ta",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV104",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV105",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV106",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV107",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV108",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV109",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV110",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV111",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV112",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV113",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "en",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV114",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV115",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV116",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV117",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV118",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV119",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV120",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV121",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV122",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV123",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV124",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV125",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV126",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "ta",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV127",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV128",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hi",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV129",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV130",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV131",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV132",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV133",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV134",
+    "reason_code": "COD_NOT_READY",
+    "language": "en",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV135",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV136",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV137",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV138",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV139",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV140",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV141",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV142",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV143",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV144",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV145",
+    "reason_code": "COD_NOT_READY",
+    "language": "hi",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV146",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV147",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV148",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV149",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV150",
+    "reason_code": "COD_NOT_READY",
+    "language": "ta",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV151",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV152",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV153",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV154",
+    "reason_code": "COD_NOT_READY",
+    "language": "en",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV155",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hi",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV156",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV157",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV158",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV159",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV160",
+    "reason_code": "COD_NOT_READY",
+    "language": "ta",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV161",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV162",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV163",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV164",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV165",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "ta",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV166",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV167",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV168",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV169",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "ta",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV170",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV171",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV172",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV173",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV174",
+    "reason_code": "COD_NOT_READY",
+    "language": "hi",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV175",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV176",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV177",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "en",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV178",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV179",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV180",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV181",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV182",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV183",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV184",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV185",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV186",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV187",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV188",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV189",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV190",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV191",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV192",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV193",
+    "reason_code": "COD_NOT_READY",
+    "language": "hi",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV194",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV195",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV196",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV197",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV198",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV199",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hi",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV200",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV201",
+    "reason_code": "COD_NOT_READY",
+    "language": "en",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV202",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV203",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV204",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV205",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV206",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV207",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV208",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV209",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV210",
+    "reason_code": "COD_NOT_READY",
+    "language": "en",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV211",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV212",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV213",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV214",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "en",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV215",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV216",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "ta",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV217",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV218",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV219",
+    "reason_code": "COD_NOT_READY",
+    "language": "hi",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV220",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV221",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "ta",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV222",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV223",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV224",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV225",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV226",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "ta",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV227",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV228",
+    "reason_code": "COD_NOT_READY",
+    "language": "en",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV229",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hi",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV230",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV231",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV232",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV233",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV234",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV235",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV236",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV237",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV238",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV239",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "ta",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV240",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV241",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV242",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV243",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "ta",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV244",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV245",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV246",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV247",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV248",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV249",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV250",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "en",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV251",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hi",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV252",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV253",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hi",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV254",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV255",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hi",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV256",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV257",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV258",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV259",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV260",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV261",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV262",
+    "reason_code": "COD_NOT_READY",
+    "language": "en",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV263",
+    "reason_code": "COD_NOT_READY",
+    "language": "en",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV264",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "close_politely",
+    "predicted": "close_politely",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV265",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV266",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV267",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV268",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV269",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV270",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV271",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hi",
+    "expected": "no_reply",
+    "predicted": "no_reply",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV272",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV273",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "ta",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV274",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV275",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV276",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hi",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV277",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV278",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV279",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "ta",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV280",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV281",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "hinglish",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV282",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV283",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV284",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV285",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV286",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hi",
+    "expected": "rto",
+    "predicted": "rto",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV287",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hi",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV288",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "hinglish",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV289",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "hinglish",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV290",
+    "reason_code": "COD_NOT_READY",
+    "language": "hinglish",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV291",
+    "reason_code": "CUSTOMER_REFUSED",
+    "language": "ta",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV292",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "redirect",
+    "predicted": "redirect",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV293",
+    "reason_code": "COD_NOT_READY",
+    "language": "en",
+    "expected": "no_promise",
+    "predicted": "no_promise",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV294",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "en",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV295",
+    "reason_code": "CUSTOMER_NOT_REACHABLE",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV296",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "opt_out",
+    "predicted": "opt_out",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV297",
+    "reason_code": "COD_NOT_READY",
+    "language": "en",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV298",
+    "reason_code": "COD_NOT_READY",
+    "language": "en",
+    "expected": "prepaid",
+    "predicted": "prepaid",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV299",
+    "reason_code": "FUTURE_DELIVERY_REQUESTED",
+    "language": "ta",
+    "expected": "reattempt",
+    "predicted": "reattempt",
+    "passed": true
+  },
+  {
+    "conversation_id": "CONV300",
+    "reason_code": "ADDRESS_ISSUE",
+    "language": "en",
+    "expected": "address_update",
+    "predicted": "address_update",
+    "passed": true
+  }
+]

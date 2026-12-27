@@ -250,3 +250,29 @@ data/test_conversations.db-journal
 data/test_conversations.db-wal
 data/test_conversations.db-shm
 
+# Local databases and project data
+data/
+!.gitkeep
+
+# Temporary test files
+.test-temp/
+
+# Local snapshots
+project_snapshot.zip
+# Local project data and databases
+data/
+
+# Temporary test files
+.test-temp/
+
+# Local project snapshots
+project_snapshot.zip
+
+# Local project data and databases
+data/
+
+# Temporary test files
+.test-temp/
+
+# Local project snapshots
+project_snapshot.zip
