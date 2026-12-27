@@ -353,9 +353,10 @@ This project is a prototype built against the supplied mock TMS environment.
 - The customer interface is a WhatsApp-style web chat, not a production WhatsApp integration.
 - The TMS integration targets the provided sandbox API.
 - Live outbound voice calling has not been demonstrated.
-- The deployed free-tier service does not provide durable local SQLite storage across all restarts or redeployments.
+- The deployed free-tier service does not provide persistent SQLite storage across restarts or redeployments; conversation history and operational records may be lost.
 - Evaluation results reflect the supplied dataset and do not guarantee production performance.
 - A successful reattempt scheduling operation does not guarantee that the shipment will ultimately be delivered.
+- The application is deployed on Render's free tier, which may introduce cold-start delays after periods of inactivity.
 
 A production rollout would require durable managed storage, monitoring, operational access controls, integration hardening and a measured pilot.
 
