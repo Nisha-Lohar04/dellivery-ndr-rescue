@@ -1,299 +1,181 @@
-\# Dellivery NDR Rescue — Evaluator Demo Guide
+# Dellivery NDR Rescue — Evaluator Demo Guide
 
+This guide walks through the application's main workflows, from identifying an NDR shipment to resolving the delivery issue, updating the TMS, and monitoring operations.
 
+## 1. Start the application
 
-\## 1. Start the application
+Activate the virtual environment and install dependencies if required.
 
-
-
-Activate the virtual environment and install dependencies if needed.
-
-
-
-Enable the evaluation API in the local `.env` file:
-
-
+Enable the evaluation API in your local `.env` file:
 
 ```env
-
-EVAL\_API\_ENABLED=true
-
+EVAL_API_ENABLED=true
 ```
 
-
-
-Start the server:
-
-
+Start the application:
 
 ```powershell
-
 uvicorn src.api.main:app --reload
-
 ```
 
+Verify that the following endpoints are accessible:
 
+| Component | URL |
+|---|---|
+| Health check | `http://127.0.0.1:8000/health` |
+| Evaluation status | `http://127.0.0.1:8000/api/eval/status` |
+| Customer chat | `http://127.0.0.1:8000/chat` |
+| Operations dashboard | `http://127.0.0.1:8000/ops` |
+| API documentation | `http://127.0.0.1:8000/docs` |
 
-Verify:
+The health endpoint should report `healthy`, and the evaluation status should report `enabled: true`.
 
+## 2. Create an NDR conversation
 
+Use a valid AWB associated with an open NDR shipment in the TMS sandbox.
 
-\- Health: `http://127.0.0.1:8000/health`
-
-\- Evaluation status: `http://127.0.0.1:8000/api/eval/status`
-
-\- Customer chat: `http://127.0.0.1:8000/chat`
-
-\- Operations dashboard: `http://127.0.0.1:8000/ops`
-
-\- API documentation: `http://127.0.0.1:8000/docs`
-
-
-
-The evaluation status should report that the evaluation API is enabled.
-
-
-
-\## 2. Start an NDR conversation
-
-
-
-Use an AWB belonging to an open NDR shipment in the TMS sandbox.
-
-
-
-Send:
-
-
+Send the following request:
 
 ```http
-
 POST /api/eval/conversations
-
 Content-Type: application/json
-
 ```
 
-
-
-Request:
-
-
+Request body:
 
 ```json
-
 {
-
-&#x20; "awb": "SHIPMENT\_AWB",
-
-&#x20; "tms\_api\_key": "YOUR\_TMS\_API\_KEY"
-
+  "awb": "SHIPMENT_AWB",
+  "tms_api_key": "YOUR_TMS_API_KEY"
 }
-
 ```
 
+Replace the placeholders with valid sandbox values.
 
+Record the returned `conversation_id` and inspect the initial customer message.
 
-Record the returned `conversation\_id` and inspect the opening message.
+## 3. Simulate customer interaction
 
-
-
-\## 3. Simulate a customer response
-
-
+Use the conversation ID returned in the previous step.
 
 Send:
 
-
-
 ```http
-
-POST /api/eval/conversations/{conversation\_id}/messages
-
+POST /api/eval/conversations/{conversation_id}/messages
 Content-Type: application/json
-
 ```
 
-
-
-Example:
-
-
+Example request body:
 
 ```json
-
 {
-
-&#x20; "text": "Please arrange delivery tomorrow."
-
+  "text": "Please arrange delivery tomorrow."
 }
-
 ```
 
+Inspect the agent's response and continue the conversation based on the information or confirmation requested.
 
+The objective is to demonstrate how the system understands customer intent, gathers missing information, and selects an appropriate resolution workflow.
 
-Inspect the agent's response.
+## 4. Demonstrate NDR resolution scenarios
 
+Use suitable open NDR shipments to demonstrate the following scenarios:
 
+| Scenario | Expected workflow |
+|---|---|
+| Customer unavailable | Collect confirmation and arrange another delivery attempt. |
+| Address issue | Collect corrected address details and validate pincode serviceability. |
+| Delivery timing issue | Capture the preferred delivery date and available time slot. |
+| Customer refusal | Process the refusal through the appropriate workflow and configured safeguards. |
+| No customer response | Demonstrate the reminder policy and human handoff. |
+| Language handling | Test English, Hindi, Hinglish, and Tamil interactions. |
 
-Continue the conversation with the information or confirmation requested by the agent.
+Use only actions permitted by the configured brand settings and workflow rules.
 
+## 5. Verify TMS write-back
 
+A successful conversation response does not, by itself, prove that the shipment was updated.
 
-\## 4. Demonstrate different resolution scenarios
+After a resolution, inspect the corresponding shipment in the TMS sandbox and verify:
 
+- Delivery or address information was updated as expected.
+- The appropriate resolution outcome was recorded.
+- Duplicate requests did not create duplicate write-backs.
+- The shipment state reflects the actual result of the operation.
 
+This step demonstrates that the application connects customer conversations to operational actions rather than simply generating responses.
 
-Use suitable open NDR shipments to demonstrate:
-
-
-
-1\. Customer unavailable — arrange another delivery attempt.
-
-2\. Address issue — collect corrected address information and validate the pincode.
-
-3\. Delivery timing issue — collect the customer's preferred date and slot.
-
-4\. Customer refusal — handle the response and follow the appropriate workflow.
-
-5\. No customer response — demonstrate the single reminder and human handoff.
-
-6\. Language handling — test English, Hindi, Hinglish and Tamil.
-
-
-
-Use only actions permitted by the configured brand settings.
-
-
-
-\## 5. Verify TMS write-back
-
-
-
-After a successful resolution:
-
-
-
-\- Inspect the shipment in the TMS sandbox.
-
-\- Verify the updated delivery or address information.
-
-\- Confirm that the appropriate outcome was recorded.
-
-\- Check that duplicate requests do not produce duplicate write-backs.
-
-
-
-A conversation response alone should not be treated as proof of a successful TMS update.
-
-
-
-\## 6. Demonstrate the operations dashboard
-
-
+## 6. Explore the operations dashboard
 
 Open:
 
-
-
 `http://127.0.0.1:8000/ops`
 
+Demonstrate the following capabilities:
 
+- Conversation listing and status filters.
+- Individual conversation details.
+- Shipment-level event timeline.
+- Human takeover for conversations requiring manual intervention.
+- Operational metrics, including contacted, resolved, rescued, and average time to resolve.
 
-Demonstrate:
+Show how an operations team can monitor conversations and intervene when automated resolution is insufficient.
 
+## 7. Run the evaluation dataset
 
-
-\- Conversation listing.
-
-\- Conversation status and filters.
-
-\- Individual conversation details.
-
-\- Shipment-level event timeline.
-
-\- Human takeover.
-
-\- Operational metrics, including contacted, resolved, rescued and average time to resolve.
-
-
-
-\## 7. Run the evaluation dataset
-
-
-
-From the project root:
-
-
+From the project root, execute:
 
 ```powershell
-
-python .\\eval\\evaluate\_dataset.py
-
+python .\eval\evaluate_dataset.py
 ```
 
+Review the evaluation output, including:
 
+- Overall accuracy.
+- Language-wise performance.
+- Action-wise performance.
+- Failed or mismatched cases.
 
-Review the reported overall accuracy, language breakdown, action breakdown and failed cases.
-
-
-
-The detailed output is saved to:
-
-
+The detailed evaluation results are saved to:
 
 ```text
-
 eval/results.json
-
 ```
 
+Use these results to understand the system's performance against the supplied evaluation dataset.
 
+## 8. Demonstrate safety and reliability safeguards
 
-\## 8. Safety checks
+The following safeguards are important parts of the workflow:
 
+| Safeguard | What to verify |
+|---|---|
+| STOP opt-out | Customer opt-outs are respected and future reminders are blocked. |
+| RTO confirmation | Customer confirmation is required before initiating the applicable RTO workflow. |
+| Brand restrictions | Actions outside configured brand permissions are prevented. |
+| Pincode validation | Address updates are checked for serviceability. |
+| PII masking | Sensitive customer information is masked in applicable logs. |
+| Human handoff | Unresolved conversations can be escalated to a human operator. |
+| Voice consent | Optional outbound voice workflows require the appropriate consent and configuration. |
 
+## 9. Expected demonstration outcome
 
-Demonstrate or explain:
+The evaluator should be able to follow the complete NDR resolution journey:
 
+**NDR identification → Customer interaction → Intent understanding → Resolution workflow → TMS write-back → Operations monitoring**
 
+The demonstration should establish that the application:
 
-\- STOP opt-out handling.
+- Handles common delivery exceptions through structured workflows.
+- Supports multilingual customer interactions.
+- Validates information before performing operational actions.
+- Prevents duplicate operations and respects customer opt-outs.
+- Provides visibility and human oversight when automation cannot safely resolve an issue.
 
-\- Customer confirmation before RTO.
+## Important notes
 
-\- Brand-level action restrictions.
-
-\- Pincode serviceability validation.
-
-\- PII masking.
-
-\- Human handoff for unresolved conversations.
-
-\- Consent requirement for optional outbound voice calls.
-
-
-
-\## 9. Expected demonstration outcome
-
-
-
-The evaluator should be able to follow an NDR from its initial TMS event through customer communication, resolution processing, TMS write-back and operations visibility.
-
-
-
-The system should preserve customer consent, prevent duplicate actions and provide human oversight when automation cannot safely resolve a case.
-
-
-
-\## Important notes
-
-
-
-\- Use valid sandbox shipment identifiers and TMS credentials.
-
-\- Do not use production customer data or credentials.
-
-\- Keep optional external integrations disabled unless explicitly configured and authorized.
-
-\- The optional outbound voice feature is disabled by default.
+- Use valid sandbox shipment identifiers and TMS credentials.
+- Never use production customer data or credentials during evaluation.
+- Keep optional external integrations disabled unless explicitly configured and authorized.
+- The optional outbound voice feature is disabled by default.
+- The evaluation dataset measures performance against its supplied test cases; it should not be interpreted as a guarantee of real-world performance.
