@@ -136,6 +136,90 @@ The conversation store maintains conversation information, customer messages, st
 
 The reminder store tracks reminder state so the workflow can avoid repeatedly sending reminders.
 
+### Data Model
+
+The application uses SQLite for conversation state, audit events, reminder controls, voice-attempt tracking, and optional Groq usage metrics.
+
+#### 1. Conversation database (`data/conversations.db`)
+
+**`conversations`**
+
+Stores the current state of each customer conversation.
+
+| Column | Purpose |
+|---|---|
+| `conversation_id` | Unique conversation ID; primary key |
+| `awb` | Shipment reference |
+| `reason_code` | Non-delivery reason |
+| `language` | Customer's preferred language |
+| `customer_name` | Customer name, when available |
+| `customer_turns` | JSON-serialized customer conversation turns |
+| `details` | JSON-serialized conversation details |
+| `status` | Conversation status; defaults to `active` |
+
+**`conversation_events`**
+
+Stores the conversation's audit timeline.
+
+| Column | Purpose |
+|---|---|
+| `event_id` | Auto-incrementing primary key |
+| `conversation_id` | Associated conversation ID |
+| `awb` | Shipment reference |
+| `event_type` | Type of event recorded |
+| `message` | Event message; defaults to an empty string |
+| `metadata` | JSON metadata; defaults to `{}` |
+| `created_at` | Event timestamp in UTC |
+
+An index on `(awb, created_at)` supports shipment-based chronological event lookups. The application associates events with conversations using `conversation_id`; the current schema does not declare a database-level foreign key.
+
+#### 2. Reminder database (`data/reminders.db`)
+
+**`reminder_tracking`**
+
+Tracks whether a reminder has already been sent for a conversation.
+
+| Column | Purpose |
+|---|---|
+| `conversation_key` | SHA-256 hash of the conversation ID; primary key |
+| `reminder_count` | Reminder count, restricted to `0` or `1` |
+
+**`voice_call_tracking`**
+
+Tracks whether a voice-call attempt has been recorded.
+
+| Column | Purpose |
+|---|---|
+| `conversation_key` | SHA-256 hash of the conversation ID; primary key |
+| `attempted` | Attempt flag, restricted to `0` or `1` |
+
+Both tables use hashed conversation identifiers rather than storing the original conversation ID.
+
+#### 3. Groq usage database (`data/groq_usage.db` by default)
+
+**`groq_usage`**
+
+Stores token usage returned by the optional Groq classification integration.
+
+| Column | Purpose |
+|---|---|
+| `id` | Auto-incrementing primary key |
+| `model` | Model identifier |
+| `prompt_tokens` | Input token count |
+| `completion_tokens` | Output token count |
+| `total_tokens` | Combined token count |
+| `recorded_at` | Record timestamp; defaults to the database's current timestamp |
+
+The database location can be overridden using `GROQ_USAGE_DB`. Usage records are written only when valid token counts are returned by Groq.
+
+#### Storage relationships and design notes
+
+- A conversation can have multiple associated audit events.
+- Reminder and voice-attempt records use a hashed conversation identifier as their lookup key.
+- Groq token usage is stored separately from conversation and reminder state.
+- JSON serialization is used for flexible conversation fields and event metadata.
+- SQLite keeps the prototype lightweight, but the current Render free-tier deployment does not guarantee persistent storage across restarts or redeployments.
+
 ### Customer and operations interfaces
 
 - `src/api/customer_chat.html` — customer-facing web chat.

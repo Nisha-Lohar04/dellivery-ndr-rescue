@@ -81,17 +81,33 @@ An operations dashboard allows staff to monitor conversations, inspect shipment 
 - Optional outbound voice workflow with consent checks; disabled by default and not verified through a live call.
 - Evaluation harness for the supplied 300-conversation dataset.
 
+### Feature Implementation Status
+
+| Feature | Status |
+|---|---|
+| Multilingual customer web chat | Implemented |
+| Rule-based intent classification | Implemented |
+| TMS shipment retrieval and write-back | Implemented against mock TMS |
+| Address and pincode validation | Implemented |
+| Operations dashboard and human takeover | Implemented |
+| Reminder limit and opt-out handling | Implemented |
+| Groq intent classification | Optional; not configured in deployed version |
+| Groq token usage tracking | Implemented when Groq returns valid usage data |
+| Twilio outbound voice workflow | Optional; disabled and mock-tested only |
+| Production WhatsApp integration | Not implemented |
+| Continuous TMS webhook/polling ingestion | Not implemented |
+| Durable production database | Not implemented; SQLite is used |
+
 ## 4. System Architecture
 
 The following diagram illustrates how a failed delivery moves through
-the NDR Rescue system, from the initial TMS event to customer resolution
-and operational tracking.
+the NDR Rescue system, from evaluator/API-triggered conversation initiation to customer resolution and operational tracking.
 
 ![Dellivery NDR Rescue System Architecture](docs/architecture.png)
 
 ### End-to-end flow
 
-1. The TMS provides an NDR event and shipment information.
+1. The evaluator or application supplies an AWB and TMS credentials to initiate the recovery workflow.
 2. FastAPI receives the request and starts the workflow.
 3. The conversation workflow initiates customer communication.
 4. Intent processing identifies the customer's response.
@@ -216,6 +232,17 @@ The application is available at:
 | Customer chat | http://127.0.0.1:8000/chat |
 | Operations dashboard | http://127.0.0.1:8000/ops |
 | Evaluation API status | http://127.0.0.1:8000/api/eval/status |
+
+
+### Test Access
+
+No login is required to access the customer chat or operations dashboard in the current prototype.
+
+- Customer chat: `/chat`
+- Operations dashboard: `/ops`
+- API documentation: `/docs`
+
+The application does not currently implement a separate operator authentication or role-based access control system. Do not use real customer data or expose the prototype as a production operations system.
 
 ## 8. Evaluator API
 
@@ -345,6 +372,25 @@ See [.env.example](.env.example) for the available environment variables.
 - **Twilio:** Optional outbound voice workflow. It is disabled by default and has not been verified through a live outbound call.
 
 External integrations should only be enabled when correctly configured and authorized.
+
+### AI Usage Log
+
+**Runtime AI usage**
+
+- The primary conversation decision mechanism is a Python rule-based engine.
+- Groq is an optional fallback for messages that cannot be confidently classified by the rules.
+- The Groq classifier uses an explicit allowlist of supported actions.
+- The LLM classifies intent; application services validate and execute shipment actions.
+- Common personal identifiers, pincodes and AWB-like references are masked before messages are sent to the LLM classifier.
+- When Groq is not configured or classification fails, the application follows its rule-based fallback behavior.
+- When valid token usage information is returned, the application records model name, prompt tokens, completion tokens and total tokens in the separate Groq usage database.
+- Groq is not configured in the current Render deployment, so the deployed workflow primarily uses rule-based classification.
+
+**Development assistance**
+
+ChatGPT was used as a development assistant for implementation guidance, debugging, code review and documentation support. It is not a runtime dependency of the deployed application.
+
+**Important:** The application does not claim that every customer message is processed by an LLM. Rule-based classification remains the primary decision mechanism.
 
 ## 12. Known Limitations
 
