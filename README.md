@@ -414,6 +414,3 @@ A production rollout would require durable managed storage, monitoring, operatio
 
 ---
 
-**Project:** Dellivery NDR Rescue
-**Program:** AccioJob India AI Open
-**Focus:** Forward Deployed Engineering · AI-assisted workflow automation · TMS integration
