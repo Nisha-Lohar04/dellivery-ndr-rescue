@@ -12,6 +12,8 @@
 #
 # It also provides an operations dashboard for monitoring conversations, reviewing shipment timelines and taking over unresolved cases.
 
+![Dellivery NDR Rescue - System Architecture](docs/architecture.png)
+
 #
 # \## Key features
 
