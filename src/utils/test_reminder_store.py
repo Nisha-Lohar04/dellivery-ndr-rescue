@@ -62,6 +62,34 @@ class TestReminderStore(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.store.get_reminder_count("")
 
+    def test_first_voice_call_attempt_is_allowed(self):
+        self.assertTrue(
+            self.store.record_voice_call_attempted("conversation-1")
+        )
 
+    def test_duplicate_voice_call_attempt_is_blocked(self):
+        self.store.record_voice_call_attempted("conversation-1")
+
+        self.assertFalse(
+            self.store.record_voice_call_attempted("conversation-1")
+        )
+
+    def test_voice_attempt_is_tracked_per_conversation(self):
+        self.assertTrue(
+            self.store.record_voice_call_attempted("conversation-1")
+        )
+        self.assertTrue(
+            self.store.record_voice_call_attempted("conversation-2")
+        )
+
+    def test_voice_attempt_survives_new_store_instance(self):
+        self.store.record_voice_call_attempted("conversation-1")
+
+        new_store = ReminderStore(self.db_path)
+
+        self.assertFalse(
+            new_store.record_voice_call_attempted("conversation-1")
+        )
+        
 if __name__ == "__main__":
     unittest.main()
