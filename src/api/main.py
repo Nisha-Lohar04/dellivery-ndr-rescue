@@ -1107,7 +1107,10 @@ def operations_dashboard():
     return dashboard_path.read_text(encoding="utf-8")
 
 @app.post("/api/chat/conversations")
-def start_customer_chat(request: CustomerChatStartRequest):
+def start_customer_chat(
+    request: CustomerChatStartRequest,
+    background_tasks: BackgroundTasks
+):
     tms_api_key = os.getenv("TMS_API_KEY")
 
     if not tms_api_key:
@@ -1120,7 +1123,8 @@ def start_customer_chat(request: CustomerChatStartRequest):
         StartConversationRequest(
             awb=request.awb,
             tms_api_key=tms_api_key
-        )
+        ),
+        background_tasks
     )
 
 
